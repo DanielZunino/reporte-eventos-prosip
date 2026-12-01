@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Reportar un evento</title>
+<style>
+:root{--az:#0b3d91;--az2:#1565c0;--na:#f28c28;--ve:#2e7d32;--ro:#c62828;--am:#f9a825;--gr:#eef2f8;--bo:#c9d3e3;--tx:#1a1a1a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#f4f6fb;color:var(--tx);font-family:Arial,Helvetica,sans-serif;font-size:18px}
+header{background:linear-gradient(90deg,var(--az),var(--az2));color:#fff;padding:12px 16px;position:sticky;top:0;z-index:5}
+header b{font-size:17px;display:block}header small{opacity:.9;font-size:13px}
+.prog{height:8px;background:rgba(255,255,255,.25);border-radius:4px;margin-top:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--na);width:0;transition:width .3s}
+main{max-width:560px;margin:0 auto;padding:16px 16px 120px}
+h1{font-size:24px;line-height:1.25;margin:6px 0 6px;color:var(--az)}
+.sub{color:#4a5870;font-size:16px;margin:0 0 16px;line-height:1.4}
+.op{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:3px solid var(--bo);border-radius:16px;
+  padding:16px;margin:0 0 12px;font-size:19px;font-weight:bold;color:var(--tx);cursor:pointer;font-family:inherit;line-height:1.25}
+.op .ic{font-size:34px;flex:none;width:44px;text-align:center}
+.op small{display:block;font-weight:normal;font-size:14px;color:#5a6780;margin-top:3px}
+.op.on{border-color:var(--az);background:#cfe0fb;box-shadow:0 0 0 2px #9fbdf0}
+.op.ro{border-color:#ef9a9a}.op.ro.on{border-color:var(--ro);background:#fdecea}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.chip{border:3px solid var(--bo);background:#fff;border-radius:30px;padding:12px 18px;font-size:17px;cursor:pointer;user-select:none;font-family:inherit;color:var(--tx)}
+.chip.on{background:var(--az);border-color:var(--az);color:#fff;font-weight:bold;box-shadow:0 0 0 2px #c9dafc}
+.chip.on::before,.op.on[onclick^="elige"]>span:last-child::before{content:"✔ "}
+.grupo{font-size:15px;font-weight:bold;color:var(--az);margin:14px 0 8px}
+input,textarea,select{width:100%;padding:14px;border:3px solid var(--bo);border-radius:12px;font-size:19px;font-family:inherit;background:#fff}
+input:focus,textarea:focus{outline:none;border-color:var(--az2)}
+textarea{min-height:120px;resize:none;overflow:hidden;line-height:1.4}
+.op.pdfB{background:#0b3d91;border-color:#0b3d91;color:#fff;font-weight:bold}.op.pdfB small{color:#dfe8ff}
+label.l{display:block;font-weight:bold;font-size:16px;color:#33435c;margin:14px 0 6px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -2px 10px rgba(0,0,0,.12);padding:12px 16px;display:flex;gap:10px;z-index:6}
+.nav button{flex:1;border:0;border-radius:14px;padding:16px;font-size:19px;font-weight:bold;cursor:pointer;font-family:inherit}
+.btnAtras{background:#e0e4ec;color:#33435c;flex:0 0 34%!important}
+.btnSig{background:var(--ve);color:#fff}
+.btnSig:disabled{background:#9bbf9d}
+.caja{border-radius:14px;padding:14px;margin:0 0 14px;font-size:16px;line-height:1.45}
+.caja.info{background:#e2e8f2;border-left:7px solid var(--az2);color:#0b3d91}
+.caja.ro{background:#fdecea;border-left:7px solid var(--ro);color:#8e0000}
+.caja.ok{background:#e8f5e9;border-left:7px solid var(--ve);color:#1b5e20}
+.caja.am{background:#fff8e1;border-left:7px solid var(--am);color:#6d4c00}
+.caja ol,.caja ul{margin:6px 0 0;padding-left:22px}.caja li{margin:4px 0}
+.eva{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.eva button{border:3px solid transparent;border-radius:12px;padding:10px 0;font-size:22px;font-weight:bold;cursor:pointer;font-family:inherit}
+.eva button span{display:block;font-size:24px}
+.eva button.on{border-color:#000;transform:scale(1.08)}
+.firma{width:100%;height:200px;border:3px dashed #9aa7bd;border-radius:14px;background:#fff;touch-action:none;display:block}
+.fila{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.borrar{background:#ffcdd2;color:#8e0000;border:0;border-radius:10px;padding:8px 14px;font-weight:bold;font-size:15px;cursor:pointer}
+.res{background:#fff;border-radius:14px;padding:4px 14px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.res div{padding:10px 0;border-bottom:1px solid #e3e7ef;font-size:16px}.res div:last-child{border:0}
+.res b{display:block;font-size:13px;color:#5a6780;text-transform:uppercase}
+.check{display:flex;gap:12px;align-items:flex-start;font-size:17px;background:#fff;border-radius:14px;padding:14px;border:3px solid var(--bo);margin:12px 0}
+.check input{width:28px;height:28px;flex:none;margin:0}
+.yo{background:#fff;border-radius:16px;padding:18px;border:3px solid var(--az);text-align:center;margin-bottom:12px}
+.yo .nom{font-size:24px;font-weight:bold;color:var(--az)}.yo small{display:block;color:#5a6780;font-size:16px;margin-top:6px}
+.fotos{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.fotos img{width:96px;height:96px;object-fit:cover;border-radius:10px;border:2px solid var(--bo)}
+.mic{background:var(--na);color:#fff;border:0;border-radius:30px;padding:10px 16px;font-size:16px;font-weight:bold;cursor:pointer;margin:8px 0}
+.mic.on{background:var(--ro)}
+.grande{font-size:64px;text-align:center;margin:10px 0}
+.link{color:var(--az2);font-weight:bold;background:none;border:0;font-size:17px;text-decoration:underline;cursor:pointer;padding:8px 0;font-family:inherit}
+.spin{text-align:center;padding:40px 0;font-size:18px;color:#5a6780}
+.hide{display:none!important}
+.cuerpo{display:flex;gap:6px;justify-content:center;background:#fff;border-radius:14px;padding:6px;border:2px solid #dfe5ef}
+.cuerpo>div{flex:1;max-width:220px}
+.figura{width:100%;height:auto;display:block}
+.figura .zona{stroke:#5a6780;stroke-width:1;cursor:pointer;transition:fill .15s}
+.figura .zona:hover{stroke:#f28c28;stroke-width:2.5}
+.figura .zona.on{stroke:#7f0000;stroke-width:2}
+.fig-t{font:bold 12px Arial;fill:#0b3d91}.fig-l{font:bold 11px Arial;fill:#f28c28}
+.cuerpo-ayuda{font-size:14px;color:#5a6780;margin:6px 0 10px;text-align:center}
+.dicho{position:fixed;left:50%;top:110px;transform:translateX(-50%);background:#0b3d91;color:#fff;padding:10px 16px;border-radius:20px;font-weight:bold;z-index:30;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+
+.otro{margin:-4px 0 12px;border-color:var(--na)!important;background:#fffaf3!important}
+.tst{background:#fff;border:2px solid var(--bo);border-radius:14px;padding:12px;margin-bottom:12px}
+.tst .chips{margin:8px 0 4px}.tst .chip{padding:8px 12px;font-size:15px}
+details.lista summary{cursor:pointer;color:var(--az2);font-weight:bold;font-size:15px;margin:6px 0}
+.guia{position:fixed;right:12px;left:12px;bottom:86px;z-index:7;display:flex;align-items:flex-end;gap:8px;justify-content:flex-end;pointer-events:none}
+.guia.sinnav{bottom:14px}
+.burbuja{background:#fff;border:3px solid var(--na);border-radius:18px 18px 4px 18px;padding:10px 12px;font-size:16px;line-height:1.35;box-shadow:0 3px 12px rgba(0,0,0,.18);max-width:66%;font-size:15px;pointer-events:auto}
+.burbuja button{border:0;background:var(--na);color:#fff;border-radius:20px;padding:6px 12px;font-weight:bold;font-size:14px;margin-top:6px;cursor:pointer;font-family:inherit}
+.burbuja button.on{background:var(--ro)}
+.mano{font-size:40px;animation:bote 1s infinite;pointer-events:none}
+.guia.min .burbuja,.guia.min .mano{display:none}.guia.min .miniG{display:block}
+.guia.movida{width:auto;justify-content:flex-start}.guia.movida .mano{display:none}
+.guia.movida .burbuja{max-width:min(340px,calc(100vw - 24px))}
+.barG{display:flex;align-items:center;gap:6px;margin:-4px -4px 6px;padding-bottom:5px;border-bottom:1px dashed #f5c79b}
+.grip{flex:1;cursor:grab;user-select:none;touch-action:none;font-size:12px;color:#b26a1f;font-weight:bold;padding:4px 2px}
+.grip:active{cursor:grabbing}
+.barG button{margin:0!important;background:#fff3e6!important;color:#b26a1f!important;border:1px solid #f5c79b!important;border-radius:8px!important;padding:2px 9px!important;font-size:14px!important;font-weight:bold;line-height:1.2}
+.miniG{display:none;width:54px;height:54px;border-radius:50%;border:3px solid var(--na);background:#fff;font-size:26px;box-shadow:0 3px 12px rgba(0,0,0,.25);cursor:pointer;touch-action:none;pointer-events:auto;padding:0}
+
+@keyframes bote{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+main{padding-bottom:240px!important}
+.alt{margin:18px 0 6px;padding:12px;border:2px dashed var(--bo);border-radius:14px;background:#fafbfe}
+.alt p{margin:0 0 8px;font-size:15px;color:#5a6780}
+.alt .chip{padding:9px 14px;font-size:15px}
+.alt .chip.on{background:var(--am);border-color:var(--am);color:#3a2a00}
+.triste{font-size:84px;text-align:center;margin:6px 0 0}
+.mutual{background:#fff;border:3px solid var(--az);border-radius:16px;padding:6px 14px;margin:0 0 14px}
+.mutual h3{color:var(--az);margin:10px 0 4px;font-size:17px}
+.mutual div{padding:7px 0;border-bottom:1px solid #e3e7ef;font-size:15px}.mutual div:last-child{border:0}
+.mutual b{display:block;font-size:12px;color:#5a6780;text-transform:uppercase}
+.wsp{background:#25d366!important;border-color:#25d366!important;color:#fff!important;text-decoration:none}
+.lgE{display:block;margin:0 auto 8px;height:46px;width:auto;max-width:78%;object-fit:contain;background:#ffffff;border-radius:10px;padding:4px 10px;box-sizing:content-box}</style>
+</head>
+<body>
+<header><img class="lgE" src="data:image/webp;base64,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" alt="PROSIP" height="46" width="211"><b id="hTit">Reportar un evento de seguridad</b><small id="hSub">Cargando...</small><div class="prog"><i id="prog"></i></div></header>
+<main id="m"><div class="spin">Cargando...</div></main>
+<div class="guia hide" id="guia"><div class="burbuja"><div class="barG"><span class="grip">✥ Arrástrame</span><button onclick="centrarG('guia','gR')" title="Volver a su lugar">⟲</button><button onclick="minG('guia','gR',true)" title="Achicar">–</button></div><span id="guiaTx"></span><br><button id="bVoz" onclick="voz()">🔊 Escúchame</button></div><span class="mano" id="mano">👇</span><button class="miniG" onclick="minG('guia','gR',false)" title="Mostrar ayuda">💬</button></div>
+<div class="nav hide" id="nav"><button class="btnAtras" id="bAtras" onclick="atras()">◀ Atrás</button><button class="btnSig" id="bSig" onclick="siguiente()">Siguiente ▶</button></div>
+
+<script>
+/* Puente: fuera de Google (GitHub) usa la API del servidor sin sesión de Chrome */
+(function(){
+  if(window.google&&google.script&&google.script.run)return;
+  var API='__API_URL__';
+  function runner(ok,ko){return new Proxy({},{get:function(_,fn){
+    if(fn==='withSuccessHandler')return function(h){return runner(h,ko)};
+    if(fn==='withFailureHandler')return function(h){return runner(ok,h)};
+    return function(){var args=Array.prototype.slice.call(arguments);
+      fetch(API,{method:'POST',credentials:'omit',redirect:'follow',body:JSON.stringify({fn:fn,args:args})})
+        .then(function(r){return r.json()})
+        .then(function(j){if(j.ok){ok&&ok(j.r)}else{ko&&ko(new Error(j.e))}})
+        .catch(function(e){ko&&ko(new Error('No hay conexión. Revisa tu internet e intenta de nuevo.'))});
+    }}})}
+  window.google={script:{get run(){return runner(null,null)}}};
+})();
+</script>
+<script>
+// ================== DATOS ==================
+var INFO={cliente:'',oal:'tu mutualidad',fonoOal:'',inscripcion:'',lugares:[],actividades:[]};
+var R={}, YO=null, PILA=[], ACT='inicio', FIRMA=null, ENVIANDO=false, SES='', SESNOM='';
+var MODO='qr', TK='', INV=null, CASO=null, VOZ=true; // la voz parte siempre encendida // MODO: qr (QR/portal) · trab (link al trabajador) · aporte (testigos, jefatura, otros)
+var CALIDAD={directo:'testigo directo',indirecto:'testigo indirecto',jefatura:'jefatura directa',otro:'persona que aporta información'};
+var ARR=['forma','formaInc','potencial','epSintomas','epAgente','queVio','trayectoPrueba','lkConducta'];
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+function cred(){try{return JSON.parse(ls('rep_cred')||'null')}catch(e){return null}}
+var T_ACC='Accidente del trabajo',T_TRA='Accidente de trayecto',T_INC='Incidente / cuasi accidente',T_DAN='Daño material',T_EP='Posible enfermedad profesional',T_LK='Ley Karin';
+var TIPOS=[
+  {t:T_ACC,ic:'🤕',tx:'Me accidenté trabajando',d:'Me golpeé, me corté, me caí, me torcí, etc.'},
+  {t:T_TRA,ic:'🚌',tx:'Me accidenté en el camino',d:'De la casa al trabajo o del trabajo a la casa'},
+  {t:T_INC,ic:'⚠️',tx:'Casi ocurre un accidente',d:'Nadie se lesionó, pero pudo pasar algo'},
+  {t:T_DAN,ic:'💥',tx:'Se dañó un equipo o material',d:'Grúa, camión, rack, producto, instalación'},
+  {t:T_EP,ic:'🩺',tx:'Tengo una molestia por mi trabajo',d:'Dolor o malestar que viene de hace un tiempo'},
+  {t:T_LK,ic:'🛑',tx:'Sufrí acoso, maltrato o violencia',d:'Ley Karin. Es reservado: solo lo ve prevención',ro:1}];
+var PARTES_BASE={'Cabeza y cara':['Cabeza','Nuca','Cara','Ojo|','Oreja|','Nariz','Boca / dientes','Mandíbula','Cuello'],
+  'Tronco':['Hombro|','Pecho','Costado|','Abdomen','Espalda alta','Zona lumbar','Cadera|','Glúteos'],
+  'Brazos y manos':['Brazo|','Codo|','Antebrazo|','Muñeca|','Mano|','Dedos mano|'],
+  'Piernas y pies':['Muslo|','Rodilla|','Pantorrilla|','Canilla|','Tobillo|','Talón|','Pie|','Dedos pie|']};
+var PARTES={};for(var g in PARTES_BASE){PARTES[g]=[];PARTES_BASE[g].forEach(function(x){if(x.indexOf('|')>-1){var b=x.replace('|','');PARTES[g].push(b+' der.',b+' izq.')}else PARTES[g].push(x)})}
+var EVA=[['😀','#1b9e3e'],['🙂','#5cb85c'],['🙂','#8bc34a'],['😐','#cddc39'],['😐','#ffeb3b'],['😕','#ffc107'],['😟','#ff9800'],['😣','#ff7043'],['😖','#f4511e'],['😫','#e53935'],['😭','#b71c1c']];
+
+function $(i){return document.getElementById(i)}
+// cajas de texto que crecen solas
+function autoAlto(t){if(!t||t.tagName!=='TEXTAREA')return;t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
+document.addEventListener('input',function(e){autoAlto(e.target)});document.addEventListener('focusin',function(e){autoAlto(e.target)});
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function has(t){return (R.tipos||[]).indexOf(t)>-1}
+function acc(){return has(T_ACC)||has(T_TRA)}
+function lesion(){return acc()||has(T_EP)}
+function lk(){return has(T_LK)}
+// Documento ante la mutualidad según lo que se marcó: DIAT (accidente), DIEP (posible enfermedad), ninguno (daño, incidente)
+function docT(){var a=acc(),e=has(T_EP);return a&&e?'DIAT y DIEP':a?'DIAT':e?'DIEP':''}
+function hoyISO(o){var h=new Date();h.setDate(h.getDate()-(o||0));return new Date(h-h.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+function dma(iso){var p=String(iso||'').split('-');return p.length===3?p[2]+'-'+p[1]+'-'+p[0]:iso}
+
+// ================== COMPONENTES ==================
+function opciones(campo,lista,multi){ // lista: [{v,ic,tx,d,ro}]
+  return lista.map(function(o){var on=multi?(R[campo]||[]).indexOf(o.v)>-1:R[campo]===o.v;
+    return '<button class="op'+(o.ro?' ro':'')+(on?' on':'')+'" onclick="elige(\''+campo+'\',\''+esc(o.v).replace(/'/g,"\\'")+'\','+(multi?1:0)+')">'+
+      (o.ic?'<span class="ic">'+o.ic+'</span>':'')+'<span>'+esc(o.tx||o.v)+(o.d?'<small>'+esc(o.d)+'</small>':'')+'</span></button>'}).join('')+otroInput(campo,multi);
+}
+function chips(campo,lista,multi){
+  return '<div class="chips">'+lista.map(function(v){var on=multi?(R[campo]||[]).indexOf(v)>-1:R[campo]===v;
+    return '<button class="chip'+(on?' on':'')+'" onclick="elige(\''+campo+'\',\''+esc(v).replace(/'/g,"\\'")+'\','+(multi?1:0)+')">'+esc(v)+'</button>'}).join('')+'</div>'+otroInput(campo,multi);
+}
+function esOtro(v){return /^Otr[oa]( |$)/.test(String(v||''))}
+// sucursales para "¿Dónde pasó?": la del trabajador primero, luego las demás y "Otro lugar"
+function sucursalesEv(){var mia=String((YO||{}).sucursal||'').trim(),n=function(x){return String(x||'').trim().toUpperCase()};
+  return (mia?[mia]:[]).concat((INFO.sucursales||[]).filter(function(x){return n(x)!==n(mia)})).concat(['Otro lugar (cliente, obra, calle)'])}
+function otroInput(campo,multi){var sel=multi?(R[campo]||[]):[R[campo]];if(!sel.some(esOtro))return '';
+  return '<input id="'+campo+'Otro" class="otro" placeholder="✏️ Escribe cuál es..." value="'+esc(R[campo+'Otro']||'')+'" oninput="R.'+campo+'Otro=this.value;botones()">'}
+function sino(campo){return chips(campo,['SI','NO'])}
+function elige(campo,v,multi){
+  if(multi){var a=R[campo]=R[campo]||[],i=a.indexOf(v);if(i>-1)a.splice(i,1);else a.push(v)}
+  else R[campo]=R[campo]===v?'':v;
+  var y=window.scrollY;pintar();window.scrollTo(0,y);
+  var sel=multi?(R[campo]||[]).indexOf(v)>-1:R[campo]===v;
+  if(esOtro(v)&&sel){setTimeout(function(){var e=$(campo+'Otro');if(e)e.focus()},80);return}
+  if(campo==='partes'&&v!=='Ninguna')decirParte(v,sel);
+  var p=PASOS[ACT];if(!multi&&p.auto&&R[campo]&&valido(true))setTimeout(siguiente,250);
+}
+function campo(id,ph,tipo,extra){return '<input id="'+id+'" type="'+(tipo||'text')+'" placeholder="'+esc(ph||'')+'" value="'+esc(R[id]||'')+'" oninput="R.'+id+'=this.value;botones()" '+(extra||'')+'>'}
+function texto(id,ph){return '<textarea id="'+id+'" placeholder="'+esc(ph||'')+'" oninput="R.'+id+'=this.value;botones()">'+esc(R[id]||'')+'</textarea>'+mic(id)}
+function mic(id){var ok=window.SpeechRecognition||window.webkitSpeechRecognition;return ok?'<button class="mic" id="mic_'+id+'" onclick="dictar(\''+id+'\')">🎤 Hablar en vez de escribir</button>':''}
+var REC=null;
+function dictar(id){
+  var S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S)return;
+  if(REC){REC.stop();REC=null;return}
+  REC=new S();REC.lang='es-CL';REC.continuous=true;REC.interimResults=false;
+  var b=$('mic_'+id);b.classList.add('on');b.textContent='⏹ Detener (te estoy escuchando...)';
+  REC.onresult=function(e){for(var i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal){var t=$(id);t.value=(t.value?t.value.replace(/\s*$/,' '):'')+e.results[i][0].transcript;R[id]=t.value}botones()};
+  REC.onend=function(){REC=null;if($('mic_'+id)){$('mic_'+id).classList.remove('on');$('mic_'+id).textContent='🎤 Hablar en vez de escribir'}};
+  try{REC.start()}catch(e){REC=null}
+}
+function altFila(){var p=PASOS[ACT];if(!p.alt)return '';var a=(R._alt||{})[ACT];
+  return '<div class="alt"><p>¿No lo sabes o no corresponde? Toca una opción y seguimos:</p><div class="chips">'+['No sé','Pendiente','No aplica'].map(function(v){
+    return '<button class="chip'+(a===v?' on':'')+'" onclick="altSet(\''+v+'\')">'+(v==='No sé'?'🤷 ':v==='Pendiente'?'⏳ ':'➖ ')+v+'</button>'}).join('')+'</div></div>'}
+function altSet(v){var p=PASOS[ACT],A=R._alt=R._alt||{},prev=A[ACT];
+  (p.campos||[]).forEach(function(c){ // limpia lo que puso la opción anterior
+    if(prev){if(ARR.indexOf(c)>-1){R[c]=(R[c]||[]).filter(function(x){return x!==prev})}else if(R[c]===prev)R[c]=''}});
+  if(prev===v){delete A[ACT];pintar();return}
+  A[ACT]=v;
+  (p.campos||[]).forEach(function(c){if(ARR.indexOf(c)>-1){if(!(R[c]||[]).length)R[c]=[v]}else if(!String(R[c]||'').trim())R[c]=v});
+  pintar();setTimeout(siguiente,350);
+}
+function caja(c,h){return '<div class="caja '+c+'">'+h+'</div>'}
+function titulo(t,s){return '<h1>'+t+'</h1>'+(s?'<p class="sub">'+s+'</p>':'')}
+
+// ---- Figura humana (frente y espalda) para marcar las partes lesionadas ----
+var CUERPO=(function(){
+  function R(x,y,w,h,rx){return {t:'r',x:x,y:y,w:w,h:h,rx:rx||4}}
+  function E(cx,cy,rx,ry){return {t:'e',cx:cx,cy:cy,rx:rx,ry:ry}}
+  var COL={cab:'#ffd6a5',cara:'#ffe8cc',ojo:'#7ec8e3',boca:'#ff8fa3',cuello:'#ffcf99',tronco:'#9bc4ff',tronco2:'#b9d4ff',art:'#fdf28b',brazo:'#c9b8ff',mano:'#ffc6ff',cadera:'#a0e7c4',pierna:'#8fe3f0',pie:'#b8f2a6',espalda:'#9bc4ff',lumbar:'#7fb0f7',gluteo:'#a0e7c4'};
+  var FC=[['Cabeza',E(100,34,27,31),'cab'],['Cara',E(100,46,18,17),'cara'],['Nariz',E(100,46,3.5,5.5),'boca'],['Boca / dientes',E(100,58,8,3.5),'boca'],
+    ['Cuello',R(90,64,20,14,4),'cuello'],['Pecho',R(74,80,52,40,10),'tronco'],['Abdomen',R(80,120,40,44,6),'tronco2']];
+  var FL=[['Ojo',E(90,38,5,3.5),'ojo'],['Oreja',E(72,40,5,9),'cara'],['Hombro',E(66,88,14,12),'art'],['Costado',R(70,120,10,44,4),'tronco'],['Cadera',R(72,164,28,24,8),'cadera'],
+    ['Brazo',R(47,98,17,52,8),'brazo'],['Codo',E(55,154,10,7),'art'],['Antebrazo',R(44,160,18,44,8),'brazo'],['Muñeca',R(43,204,18,8,3),'art'],['Mano',E(51,224,11,13),'mano'],['Dedos mano',R(43,236,16,14,5),'mano'],
+    ['Muslo',R(72,190,27,76,11),'pierna'],['Rodilla',E(86,272,12,10),'art'],['Canilla',R(76,282,20,66,8),'pierna'],['Tobillo',R(76,348,20,10,4),'art'],['Pie',E(84,366,15,8),'pie'],['Dedos pie',E(84,377,12,5),'pie']];
+  var BC=[['Cabeza',E(100,34,27,31),'cab'],['Nuca',R(86,54,28,11,4),'cuello'],['Cuello',R(90,65,20,13,4),'cuello'],['Espalda alta',R(74,80,52,46,10),'espalda'],
+    ['Zona lumbar',R(78,126,44,36,6),'lumbar'],['Glúteos',R(72,164,56,30,14),'gluteo']];
+  var BL=[['Oreja',E(72,40,5,9),'cara'],['Hombro',E(66,88,14,12),'art'],['Brazo',R(47,98,17,52,8),'brazo'],['Codo',E(55,154,10,7),'art'],['Antebrazo',R(44,160,18,44,8),'brazo'],
+    ['Muñeca',R(43,204,18,8,3),'art'],['Mano',E(51,224,11,13),'mano'],['Dedos mano',R(43,236,16,14,5),'mano'],['Muslo',R(72,196,27,70,11),'pierna'],['Rodilla',E(86,272,12,10),'art'],
+    ['Pantorrilla',R(75,282,22,66,9),'pierna'],['Tobillo',R(76,348,20,10,4),'art'],['Talón',E(86,365,11,8),'pie']];
+  function esp(s){return s.t==='r'?R(200-s.x-s.w,s.y,s.w,s.h,s.rx):E(200-s.cx,s.cy,s.rx,s.ry)}
+  function fig(cen,lat,espalda,sel){
+    var items=cen.map(function(a){return [a[0],a[1],a[2]]});
+    lat.forEach(function(a){ // en la vista de frente, el lado derecho de la persona queda a la izquierda de quien mira
+      var der=espalda?esp(a[1]):a[1],izq=espalda?a[1]:esp(a[1]);
+      items.push([a[0]+' der.',der,a[2]]);items.push([a[0]+' izq.',izq,a[2]])});
+    var orden=function(n){return /Ojo|Nariz|Boca|Codo|Rodilla|Muñeca|Tobillo|Dedos|Nuca|Talón/.test(n)?2:/Cara|Hombro|Mano|Pie/.test(n)?1:0};
+    items.sort(function(a,b){return orden(a[0])-orden(b[0])});
+    var h='<svg viewBox="0 0 200 400" class="figura" role="img" aria-label="Cuerpo '+(espalda?'de espalda':'de frente')+'">'+
+      '<text x="100" y="396" text-anchor="middle" class="fig-t">'+(espalda?'DE ESPALDA':'DE FRENTE')+'</text>'+
+      '<text x="14" y="220" class="fig-l">'+(espalda?'IZQ':'DER')+'</text><text x="186" y="220" text-anchor="end" class="fig-l">'+(espalda?'DER':'IZQ')+'</text>';
+    items.forEach(function(it){var n=it[0],s=it[1],on=sel.indexOf(n)>-1;
+      var at=' data-p="'+n+'" data-c="'+COL[it[2]]+'" class="zona'+(on?' on':'')+'" style="fill:'+(on?'#e53935':COL[it[2]])+'" onclick="cuerpoToca(this.getAttribute(\'data-p\'))"';
+      h+=(s.t==='r'?'<rect x="'+s.x+'" y="'+s.y+'" width="'+s.w+'" height="'+s.h+'" rx="'+s.rx+'"'+at+'>':'<ellipse cx="'+s.cx+'" cy="'+s.cy+'" rx="'+s.rx+'" ry="'+s.ry+'"'+at+'>')+
+        '<title>'+n+'</title>'+(s.t==='r'?'</rect>':'</ellipse>')});
+    return h+'</svg>'}
+  function html(sel){sel=sel||[];return '<div class="cuerpo"><div>'+fig(FC,FL,false,sel)+'</div><div>'+fig(BC,BL,true,sel)+'</div></div>'+
+    '<p class="cuerpo-ayuda">👆 Toca la parte del cuerpo. <b>DER</b> = lado derecho de la persona. Toca de nuevo para quitarla.</p>'}
+  function pintar(sel){document.querySelectorAll('.figura .zona').forEach(function(z){var on=sel.indexOf(z.getAttribute('data-p'))>-1;z.classList.toggle('on',on);z.style.fill=on?'#e53935':z.getAttribute('data-c')})}
+  var FEM=/^(Muñeca|Mano|Cadera|Oreja|Rodilla|Pantorrilla|Canilla|Espalda|Nariz|Boca|Cara|Cabeza|Nuca|Zona|Pierna)/;
+  function hablado(n){var m=n.match(/^(.*) (der|izq)\.$/);if(!m)return n.toLowerCase();var b=m[1],d=m[2]==='der';
+    if(b==='Dedos mano')return 'dedos de la mano '+(d?'derecha':'izquierda');
+    if(b==='Dedos pie')return 'dedos del pie '+(d?'derecho':'izquierdo');
+    return b.toLowerCase()+' '+(FEM.test(b)?(d?'derecha':'izquierda'):(d?'derecho':'izquierdo'))}
+  return {html:html,pintar:pintar,hablado:hablado};
+})();
+
+function decirParte(p,on){var t=(on?'Marcaste ':'Quitaste ')+CUERPO.hablado(p);dicho(t);hablar(t,1)}
+function dicho(t){var d=document.createElement('div');d.className='dicho';d.textContent=(/^Marc/.test(t)?'✅ ':'↩ ')+t;document.body.appendChild(d);setTimeout(function(){d.remove()},1800)}
+function cuerpoToca(p){var a=R.partes=(R.partes||[]).filter(function(x){return x!=='Ninguna'}),i=a.indexOf(p),on=i<0;if(on)a.push(p);else a.splice(i,1);
+  var y=window.scrollY;pintar();window.scrollTo(0,y);decirParte(p,on)}
+
+// ================== PASOS ==================
+// cada paso: ver() -> ¿se muestra?, html() -> contenido, ok() -> ¿puede avanzar? (true o mensaje), auto: avanza solo al elegir
+var PASOS={
+ inicio:{nav:0,guia:'Toca el botón <b>Comenzar</b> para empezar',html:function(){
+   if(MODO==='trab')return '<div class="triste">😔</div>'+titulo('Hola '+esc(INV.saludo)+', lamentamos lo que te pasó','Prevención registró: <b>'+esc(CASO.tipos.join(' + '))+'</b> del '+esc(CASO.fechaDMA||dma(CASO.fecha))+'. Ahora necesitamos <b>tu declaración</b>.')+
+     caja('info','<b>¿Para qué es esto?</b><ul>'+(docT()?'<li>Con tus respuestas se llena la <b>'+docT()+'</b> para la mutualidad.</li>':'<li>Con tus respuestas queda registrado lo que pasó, para investigarlo y que no se repita.</li>')+'<li>Te vamos a guiar pregunta por pregunta. Si algo no lo sabes, toca <b>No sé</b>.</li><li>Al final firmas con el dedo y te llega un resumen '+(docT()?'con los datos que te piden en la mutualidad.':'de lo que informaste.')+'</li></ul>')+
+     '<button class="op on" onclick="siguiente()"><span class="ic">▶</span><span>Comenzar mi declaración</span></button>';
+   if(MODO==='aporte')return '<div class="grande">🤝</div>'+titulo('Hola '+esc(INV.saludo)+', necesitamos tu ayuda','Se está investigando un caso: <b>'+esc(CASO.tipos.join(' + '))+'</b> del '+esc(CASO.fechaDMA||dma(CASO.fecha))+' en <b>'+esc(CASO.sucursal)+'</b>'+(CASO.trabajador?' (afectado: '+esc(CASO.trabajador)+')':'')+'.')+
+     caja('info','Te pedimos tu aporte como <b>'+esc(CALIDAD[INV.tipo]||'colaborador')+'</b>.<ul><li>No se busca culpables: se busca la causa para que no vuelva a pasar.</li><li>Son pocas preguntas. Si algo no lo sabes, toca <b>No sé</b>.</li><li>Al final firmas con el dedo.</li></ul>')+
+     '<button class="op on" onclick="siguiente()"><span class="ic">▶</span><span>Comenzar</span></button>';
+   return '<div class="triste">😔</div>'+titulo('¿Tuviste un accidente o pasó algo?','Lamentamos que te haya pasado. Te vamos a guiar paso a paso, una pregunta a la vez. Toma unos 3 a 5 minutos.')+
+   caja('info','<b>¿Por qué reportar?</b><ul><li>Para que te atiendan y quede todo registrado.</li><li>Para que se investigue la causa y no le pase a otro compañero.</li><li>La empresa debe registrar e investigar los accidentes e incidentes (DS 44).</li></ul>')+
+   '<button class="op on" onclick="siguiente()"><span class="ic">▶</span><span>Comenzar</span></button>'}},
+
+ rut:{guia:'Escribe tu RUT y toca <b>Buscarme</b>',html:function(){
+   var porNombre=R._modo==='nombre';var c=cred();if(R.q===undefined&&c&&!porNombre)R.q=c.q;
+   return titulo(porNombre?'Escribe tu nombre y apellido':'Escribe tu RUT', porNombre?'Como aparece en tu carnet. Ejemplo: Juan Pérez Soto':'Sin puntos, con guion o sin guion. Ejemplo: 12345678-9')+
+     (porNombre?campo('q','Nombre y apellido','text','autocomplete="off"'):campo('q','RUT','text','autocomplete="off" inputmode="text" autocapitalize="characters"'))+
+     '<p><button class="link" onclick="R._modo=\''+(porNombre?'rut':'nombre')+'\';R.q=\'\';pintar()">'+(porNombre?'Prefiero usar mi RUT':'No me acuerdo de mi RUT: buscar por nombre')+'</button></p>'+
+     (R._err?caja('ro',R._err):'');
+ },ok:function(){return (R.q||'').trim().length>=3||'Escribe tu '+(R._modo==='nombre'?'nombre':'RUT')},sig:'Buscarme',accion:buscar},
+
+ noinscrito:{ver:function(){return false},nav:0,html:function(){
+   return '<div class="grande">📋</div>'+titulo('No estás en la nómina','Para reportar, primero tienes que estar inscrito como trabajador de la empresa.')+
+     caja('am','<b>¿Qué hago?</b><ol><li>Avisa ahora a tu jefatura lo que pasó (en persona o por teléfono).</li><li>Pídele que te inscriba en el <b>Formulario de Inscripción</b>.</li><li>Después vuelve a esta página.</li></ol>')+
+     (INFO.inscripcion?'<a class="op on" style="text-decoration:none" href="'+esc(INFO.inscripcion)+'" target="_blank"><span class="ic">📝</span><span>Abrir Formulario de Inscripción</span></a>':'')+
+     caja('ro','Si estás herido, <b>no esperes</b>: avisa a tu jefatura y atiéndete en '+esc(INFO.oal)+(INFO.fonoOal?' (fono '+esc(INFO.fonoOal)+')':'')+'. Si es grave llama al <b>131</b> (SAMU).')+
+     '<button class="op" onclick="R.q=\'\';ir(\'rut\')"><span class="ic">↩</span><span>Intentar de nuevo</span></button>';
+ }},
+
+ confirma:{html:function(){
+   var c=R._cand||[];
+   if(c.length===1){var w=c[0];return titulo('¿Eres tú?')+'<div class="yo"><div class="nom">'+esc(w.nombre)+'</div><small>'+esc(w.cargo)+'<br>'+esc(w.sucursal)+' · '+esc(w.empresa)+'</small><small>RUT '+esc(w.run)+'</small></div>'+
+     '<button class="op on" onclick="soyYo(0)"><span class="ic">✅</span><span>Sí, soy yo</span></button><button class="op" onclick="R.q=\'\';ir(\'rut\')"><span class="ic">❌</span><span>No soy yo</span></button>'}
+   return titulo('¿Cuál eres tú?','Toca tu nombre')+c.map(function(w,i){return '<button class="op" onclick="soyYo('+i+')"><span class="ic">👤</span><span>'+esc(w.nombre)+'<small>'+esc(w.cargo)+' · '+esc(w.sucursal)+' · RUT '+esc(w.run)+'</small></span></button>'}).join('')+
+     '<button class="op" onclick="R.q=\'\';ir(\'rut\')"><span class="ic">❌</span><span>No aparezco</span></button>';
+ },nav:0},
+
+ clave:{ver:function(){return false},guia:'Escribe tu clave y toca <b>Entrar</b>',html:function(){
+   var c=cred();if(R.clave===undefined&&c&&c.k===YO.nombre)R.clave=c.c;
+   return titulo('Escribe tu clave','Tu <b>primer nombre</b> + tu <b>año de nacimiento</b>, todo junto y sin espacios.')+
+     caja('info','Ejemplo: si te llamas <b>Juan</b> Pérez y naciste en <b>1985</b>, tu clave es <b>juan1985</b>')+
+     '<input id="clave" type="'+(R._ver?'text':'password')+'" placeholder="Ej: juan1985" value="'+esc(R.clave||'')+'" oninput="R.clave=this.value;botones()" autocomplete="off" autocapitalize="none">'+
+     '<label class="check"><input type="checkbox" '+(R._ver?'checked':'')+' onchange="R._ver=this.checked;pintar()"> Ver clave</label>'+
+     '<label class="check"><input type="checkbox" id="recordar" '+(R._rec!==false?'checked':'')+' onchange="R._rec=this.checked"> Recordar mi RUT y clave en este celular</label>'+
+     (R._err?caja('ro',R._err):'');
+ },ok:function(){return (R.clave||'').trim().length>=5||'Escribe tu clave'},sig:'Entrar',accion:revisarClave},
+
+ tipo:{html:function(){return titulo('Hola '+esc(YO.saludo)+' 👋 ¿Qué quieres reportar?','Elige la opción que más se parece. Después puedes agregar otra.')+
+   TIPOS.map(function(o){var on=R.tipo===o.t;return '<button class="op'+(o.ro?' ro':'')+(on?' on':'')+'" onclick="eligeTipo(\''+o.t+'\')"><span class="ic">'+o.ic+'</span><span>'+o.tx+'<small>'+o.d+'</small></span></button>'}).join('')},
+   ok:function(){return !!R.tipo||'Elige una opción'}},
+
+ extra:{ver:function(){return !lk()},html:function(){
+   var l=TIPOS.filter(function(o){return o.t!==R.tipo&&o.t!==T_LK&&!(R.tipo===T_ACC&&o.t===T_TRA)&&!(R.tipo===T_TRA&&o.t===T_ACC)})
+     .map(function(o){return {v:o.t,ic:o.ic,tx:o.tx}});
+   return titulo('¿Además pasó algo de esto?','Si no, toca <b>Siguiente</b>.')+opciones('extras',l,1)}},
+
+ urgente:{ver:function(){return acc()},auto:1,html:function(){
+   return titulo('¿Estás herido o necesitas atención ahora?')+opciones('urgente',[{v:'SI',ic:'🚑',tx:'Sí, necesito atención',ro:1},{v:'NO',ic:'👍',tx:'No, estoy bien por ahora'}])+
+     (R.urgente==='SI'?caja('ro','<b>Haz esto primero:</b><ol><li>Avisa <b>ahora</b> a tu jefatura.</li><li>Atiéndete en '+esc(INFO.oal)+(INFO.fonoOal?' — fono <b>'+esc(INFO.fonoOal)+'</b>':'')+'.</li><li>Si es grave (sangrado fuerte, pérdida de conciencia, no puedes moverte): llama al <b>131</b> (SAMU).</li></ol>Puedes terminar este reporte después de atenderte.'):'');
+ },ok:function(){return !!R.urgente||'Elige una opción'}},
+
+ datos:{ver:function(){return !lk()},alt:1,campos:['direccion','comuna','telefono'],guia:'Revisa tus datos. Si algo cambió, corrígelo y toca <b>Siguiente</b>',html:function(){
+   return titulo('Revisa tus datos',(docT()?'La mutualidad los pide para la <b>'+docT()+'</b>. ':'Son para poder contactarte. ')+'Si algo cambió, corrígelo.')+
+     '<label class="l">Dirección de tu casa</label>'+campo('direccion','Calle y número')+
+     '<label class="l">Comuna</label>'+campo('comuna','Ej: Temuco')+
+     '<label class="l">Teléfono</label>'+campo('telefono','Ej: 9 1234 5678','tel')+
+     '<label class="l">Correo (para enviarte el resumen) — opcional</label>'+campo('correo','tucorreo@ejemplo.cl','email','autocapitalize="none"')+
+     '<label class="l">Tipo de contrato</label>'+chips('contrato',['Indefinido','Plazo fijo','Por obra o faena','No sé'])+altFila();
+ },ok:function(){return ((R.direccion||'').trim().length>2&&(R.telefono||'').trim().length>5)||'Escribe tu dirección y tu teléfono (o toca "No sé")'}},
+
+ cuando:{auto:1,html:function(){
+   return titulo(lk()?'¿Cuándo pasó la última vez?':'¿Cuándo pasó?')+opciones('dia',[{v:'hoy',ic:'📅',tx:'Hoy'},{v:'ayer',ic:'⏪',tx:'Ayer'},{v:'otro',ic:'🗓️',tx:'Otro día'}])+
+     (R.dia==='otro'?'<label class="l">Elige la fecha</label><input type="date" id="fechaOtra" max="'+hoyISO()+'" value="'+esc(R.fechaOtra||'')+'" onchange="R.fechaOtra=this.value;botones()">':'');
+ },ok:function(){return R.dia==='hoy'||R.dia==='ayer'||(R.dia==='otro'&&!!R.fechaOtra)||'Indica el día'}},
+
+ hora:{ver:function(){return !has(T_EP)||R.tipo!==T_EP},auto:1,alt:1,campos:['momento'],html:function(){
+   return titulo('¿A qué hora, más o menos?')+opciones('momento',[{v:'En la mañana',ic:'🌅',tx:'En la mañana'},{v:'En la tarde',ic:'☀️',tx:'En la tarde'},{v:'En la noche',ic:'🌙',tx:'En la noche'}])+
+     '<label class="l">Si sabes la hora exacta (opcional)</label>'+campo('horaExacta','','time')+altFila();
+ },ok:function(){return !!(R.momento||R.horaExacta)||'Elige una opción'}},
+
+ horario:{ver:function(){return acc()},alt:1,campos:['horaEntrada','horaSalida'],guia:'Pon la hora en que entraste y salías ese día',html:function(){
+   return titulo('¿Cuál era tu horario ese día?','Lo pide la mutualidad. Si no te acuerdas exacto, pon lo más cercano.')+
+     '<label class="l">Hora de entrada</label>'+campo('horaEntrada','','time')+'<label class="l">Hora de salida</label>'+campo('horaSalida','','time')+altFila();
+ },ok:function(){return (!!R.horaEntrada&&!!R.horaSalida)||'Pon la hora de entrada y de salida (o toca "No sé")'}},
+
+ tray1:{ver:function(){return has(T_TRA)},auto:1,html:function(){return titulo('¿Hacia dónde ibas?')+
+   opciones('trayectoSentido',[{v:'Casa → Trabajo',ic:'🏠',tx:'De mi casa al trabajo'},{v:'Trabajo → Casa',ic:'🏢',tx:'Del trabajo a mi casa'},{v:'Entre dos trabajos',ic:'🔁',tx:'Entre dos trabajos'}])},
+   ok:function(){return !!R.trayectoSentido||'Elige una opción'}},
+ tray2:{ver:function(){return has(T_TRA)},alt:1,campos:['trayectoMedio','trayectoLugar'],html:function(){return titulo('¿Cómo te movías y por dónde?')+
+   chips('trayectoMedio',['A pie','Bus / micro','Colectivo','Auto propio','Moto','Bicicleta','Transporte de la empresa','Otro'])+
+   '<label class="l">¿Dónde pasó? (calle, esquina o sector)</label>'+campo('trayectoLugar','Ej: Av. Alemania con Colón')+altFila()},
+   ok:function(){return (!!R.trayectoMedio&&(R.trayectoLugar||'').trim().length>2)||'Elige cómo te movías y escribe dónde pasó'}},
+ tray3:{ver:function(){return has(T_TRA)},html:function(){return titulo('¿Tienes cómo demostrar lo que pasó?','Para el accidente de trayecto la mutualidad pide pruebas. Marca lo que tengas.')+
+   chips('trayectoPrueba',['Constancia en Carabineros','Atención de urgencia','Testigos','Fotos del lugar','Parte policial','Todavía nada'],1)+
+   caja('info','Si no tienes nada aún, puedes dejar <b>constancia en Carabineros</b>. Ayuda mucho a que te cubran.')},
+   ok:function(){return (R.trayectoPrueba||[]).length>0||'Marca al menos una opción'}},
+
+ donde:{ver:function(){return !has(T_TRA)||R.tipo!==T_TRA},html:function(){
+   if(!R.sucEvento&&YO.sucursal)R.sucEvento=YO.sucursal;
+   var fuera=esOtro(R.sucEvento);
+   return titulo('¿Dónde pasó?','Si trabajas en varias sucursales, marca la sucursal donde pasó')+
+     '<label class="l">¿En qué sucursal o lugar?</label>'+chips('sucEvento',sucursalesEv())+
+     (fuera?'':'<label class="l">¿En qué parte?</label>'+chips('lugar',INFO.lugares))+
+     '<label class="l">Más detalle del lugar (opcional)</label>'+campo('lugarDetalle','Ej: pasillo 3, al lado del rack de fierros')+
+     (MODO!=='aporte'&&acc()?'<label class="l">Dirección donde pasó (la pide la mutualidad)</label>'+campo('lugarDireccion','Calle, número y comuna'):'');
+ },ok:function(){if(!R.sucEvento)return 'Marca la sucursal o lugar donde pasó';
+   if(esOtro(R.sucEvento))return !!String(R.sucEventoOtro||'').trim()||'Escribe dónde pasó (cliente, obra, calle...)';
+   return !!R.lugar||'Elige en qué parte pasó'}},
+
+ actividad:{ver:function(){return !lk()&&R.tipo!==T_EP&&R.tipo!==T_TRA},alt:1,campos:['actividad','habitual'],html:function(){
+   return titulo('¿Qué estabas haciendo?')+chips('actividad',INFO.actividades)+
+     '<label class="l">¿Era tu trabajo de siempre?</label>'+sino('habitual')+altFila();
+ },ok:function(){return (!!R.actividad&&!!R.habitual)||'Responde las dos preguntas'}},
+
+ forma:{ver:function(){return has(T_ACC)||has(T_TRA)},alt:1,campos:['forma'],html:function(){
+   return titulo('¿Cómo te lesionaste?','Puedes marcar más de una')+chips('forma',['Me golpeé con algo','Algo me cayó encima','Me caí al mismo nivel (resbalé / tropecé)','Me caí de altura (escalera, camión, rack)',
+     'Me corté','Me atrapó una máquina o carga','Me esforcé levantando o empujando','Choque o colisión de vehículo','Atropello','Me cayó algo al ojo','Quemadura','Otro'],1)+altFila();
+ },ok:function(){return (R.forma||[]).length>0||'Marca al menos una opción'}},
+
+ incidente:{ver:function(){return has(T_INC)},alt:1,campos:['formaInc','potencial'],html:function(){
+   return titulo('¿Qué pasó?','Marca lo que corresponda')+chips('formaInc',['Algo cayó cerca de alguien','Alguien casi se cae o resbala','Casi choque o atropello con grúa o vehículo','Una carga se soltó o desarmó',
+     'Falla de un equipo o grúa','Derrame de producto','Amago de incendio / humo','Problema eléctrico (chispa, cable)','Condición peligrosa que vi','Otro'],1)+
+     '<div class="grupo">¿Qué pudo haber pasado?</div>'+chips('potencial',['Alguien pudo lesionarse','Lesión grave o muerte','Daño a equipos o productos','Incendio','No sé'],1)+altFila();
+ },ok:function(){return ((R.formaInc||[]).length>0&&(R.potencial||[]).length>0)||'Responde las dos preguntas'}},
+
+ dano:{ver:function(){return has(T_DAN)},alt:1,campos:['danoBien','danoTerceros'],html:function(){
+   return titulo('¿Qué se dañó?')+chips('danoBien',['Grúa horquilla','Camión / rampla','Rack / estantería','Producto / mercadería','Portón / puerta','Instalación (muro, techo, piso)','Herramienta','Vehículo de un tercero','Otro'])+
+     '<label class="l">Patente, código o N° del equipo (si sabes)</label>'+campo('danoCodigo','Ej: GH-03 o patente')+
+     '<label class="l">¿Hay alguien externo involucrado? (cliente, otro vehículo)</label>'+sino('danoTerceros')+altFila();
+ },ok:function(){return (!!R.danoBien&&!!R.danoTerceros)||'Responde lo que se dañó y si hay terceros'}},
+
+ ep1:{ver:function(){return has(T_EP)},alt:1,campos:['epSintomas','epDesde'],html:function(){
+   return titulo('¿Qué molestia tienes?','Marca todas las que sientas')+chips('epSintomas',['Dolor de espalda','Dolor de cuello u hombros','Dolor en muñeca o mano','Dolor en rodillas','Hormigueo o adormecimiento','Me cuesta escuchar / zumbido',
+     'Estrés, angustia o ansiedad','No puedo dormir','Tos o dificultad para respirar','Irritación en la piel','Otro'],1)+
+     '<label class="l">¿Desde cuándo?</label>'+chips('epDesde',['Hace días','Hace semanas','Hace meses','Hace más de un año'])+altFila();
+ },ok:function(){return ((R.epSintomas||[]).length>0&&!!R.epDesde)||'Responde las dos preguntas'}},
+ ep2:{ver:function(){return has(T_EP)},alt:1,campos:['epTarea'],html:function(){
+   return titulo('¿Qué tarea crees que te provoca esta molestia?')+campo('epTarea','Ej: levantar sacos de cemento todo el día')+
+     '<div class="grupo">¿Con qué crees que tiene que ver?</div>'+chips('epAgente',['Ergonómico / manejo manual de carga','Movimientos repetitivos','Psicosocial / salud mental','Ruido','Polvo','Químico','Vibraciones','Temperatura','No sé'],1)+altFila();
+ },ok:function(){return ((R.epTarea||'').trim().length>2)||'Cuéntanos qué tarea es'}},
+
+ lk1:{ver:function(){return lk()},html:function(){
+   return caja('ok','🔒 <b>Esto es reservado.</b> Solo lo ve el encargado de prevención. Tu jefatura no recibe el detalle.')+titulo('¿Qué te está pasando?','Marca lo que corresponda')+
+     opciones('lkConducta',[{v:'Acoso laboral',ic:'😠',tx:'Me insultan, humillan, aíslan o hostigan',d:'Acoso laboral'},
+       {v:'Acoso sexual',ic:'🚫',tx:'Comentarios, insinuaciones o contactos sexuales que no quiero',d:'Acoso sexual'},
+       {v:'Violencia en el trabajo ejercida por terceros',ic:'👊',tx:'Un cliente, proveedor o persona externa me agredió o amenazó',d:'Violencia de terceros'}],1);
+ },ok:function(){return (R.lkConducta||[]).length>0||'Marca al menos una opción'}},
+ lk2:{ver:function(){return lk()},alt:1,campos:['lkDenunciado','lkFrecuencia'],html:function(){
+   return titulo('¿Quién lo hace?','Nombre y cargo, o cómo lo identificas')+campo('lkDenunciado','Ej: Pedro, supervisor de bodega')+
+     '<label class="l">¿Cuántas veces ha pasado?</label>'+chips('lkFrecuencia',['Una vez','Varias veces','Todas las semanas','Todos los días'])+altFila();
+ },ok:function(){return ((R.lkDenunciado||'').trim().length>1&&!!R.lkFrecuencia)||'Responde las dos preguntas'}},
+
+ relato:{guia:'Escribe o usa el 🎤 para hablar. Después toca <b>Siguiente</b>',html:function(){
+   if(MODO==='aporte')return titulo('Cuenta lo que viste o sabes','Con tus palabras, como se lo contarías a un compañero. Si te cuesta escribir, usa el botón 🎤.')+
+     caja('info','<ul><li>¿Qué estaba haciendo la persona justo antes?</li><li>¿Qué pasó exactamente?</li><li>¿Había algo raro o peligroso (orden, equipo, apuro, falta de EPP)?</li><li>¿Qué se hizo después?</li></ul>')+texto('relato','Escribe aquí...');
+   var t=lk()?'Cuenta lo que pasó':'Ahora cuéntalo con tus palabras';
+   return titulo(t,'Escribe como si se lo contaras a un compañero. Si te cuesta escribir, usa el botón 🎤.')+
+     caja('info',lk()?'<ul><li>¿Qué te dijeron o hicieron?</li><li>¿Dónde y cuándo?</li><li>¿Alguien más lo vio?</li></ul>':
+       '<ul><li>¿Qué estabas haciendo justo antes?</li><li>¿Qué pasó exactamente?</li><li>¿Qué hiciste después?</li></ul>')+texto('relato','Escribe aquí...');
+ },ok:function(){return (R.relato||'').trim().length>=15||'Escribe un poco más (al menos una o dos frases)'}},
+
+ partes:{ver:function(){return lesion()},html:function(){
+   var h=titulo(has(T_EP)&&!acc()?'¿Dónde sientes la molestia?':'¿Qué parte del cuerpo te lesionaste?','Toca todas las que correspondan');
+   h+=CUERPO.html(R.partes||[]);
+   var sel=(R.partes||[]).filter(function(x){return x!=='Ninguna'});
+   if(sel.length)h+=caja('ok','<b>Marcaste:</b> '+sel.map(function(x){return esc(CUERPO.hablado(x))}).join(', '));
+   h+='<details class="lista"'+(R._verLista?' open':'')+' ontoggle="R._verLista=this.open"><summary>📋 Prefiero elegir de una lista</summary>';
+   for(var g in PARTES)h+='<div class="grupo">'+g+'</div>'+chips('partes',PARTES[g],1);
+   return h+'</details><div class="chips" style="margin-top:6px">'+'<button class="chip'+((R.partes||[]).indexOf('Ninguna')>-1?' on':'')+'" onclick="elige(\'partes\',\'Ninguna\',1)">No me lesioné</button></div>';
+ },ok:function(){return (R.partes||[]).length>0||'Toca al menos una parte (o "No me lesioné")'}},
+
+ tipoLesion:{ver:function(){return acc()&&(R.partes||[]).indexOf('Ninguna')<0},auto:1,alt:1,campos:['tipoLesion'],html:function(){
+   return titulo('¿Qué tipo de lesión es?')+opciones('tipoLesion',[{v:'Golpe / contusión',ic:'🟣',tx:'Golpe o moretón'},{v:'Corte / herida',ic:'🩸',tx:'Corte o herida'},
+     {v:'Torcedura / esguince',ic:'🦶',tx:'Torcedura'},{v:'Lumbago / sobreesfuerzo',ic:'🏋️',tx:'Dolor por fuerza / lumbago'},{v:'Fractura (posible)',ic:'🦴',tx:'Creo que me quebré algo'},
+     {v:'Quemadura',ic:'🔥',tx:'Quemadura'},{v:'Cuerpo extraño en ojo',ic:'👁️',tx:'Algo en el ojo'},{v:'Otra',ic:'❓',tx:'Otra'}])+altFila();
+ },ok:function(){return !!R.tipoLesion||'Elige una opción'}},
+
+ eva:{ver:function(){return lesion()&&(R.partes||[]).indexOf('Ninguna')<0},html:function(){
+   return titulo('¿Cuánto te duele ahora?','0 = nada · 10 = el peor dolor')+'<div class="eva">'+EVA.map(function(e,i){
+     return '<button class="'+(R.eva===i?'on':'')+'" style="background:'+e[1]+';color:'+(i>7?'#fff':'#000')+'" onclick="R.eva=(R.eva==='+i+'?undefined:'+i+');pintar()"><span>'+e[0]+'</span>'+i+'</button>'}).join('')+'</div>';
+ },ok:function(){return R.eva!==undefined&&R.eva!==''||'Toca un número'}},
+
+ atencion:{ver:function(){return lesion()&&(R.partes||[]).indexOf('Ninguna')<0},html:function(){
+   return titulo(has(T_EP)&&!acc()?'¿Te ha visto un médico por esto?':'¿Te atendieron?')+
+     opciones('atencion',[{v:'Ya fui a la mutualidad',ic:'🏥',tx:'Sí, fui a la mutualidad'},{v:'Fui a otro centro de salud',ic:'🏨',tx:'Fui a otro centro de salud'},
+       {v:'Todavía no, voy a ir',ic:'⏳',tx:'Todavía no, voy a ir'},{v:'No lo necesito',ic:'👍',tx:'No lo necesito'},{v:'No quise ir',ic:'✋',tx:'No quise ir',ro:1}])+
+     (R.atencion==='No quise ir'?'<label class="l">¿Por qué no quisiste ir?</label>'+campo('motivoNegativa',''):'')+
+     (R.atencion==='Fui a otro centro de salud'?caja('am','Avisa a tu jefatura: la atención por accidente del trabajo corresponde a '+esc(INFO.oal)+'.'):'');
+ },ok:function(){return (!!R.atencion&&(R.atencion!=='No quise ir'||(R.motivoNegativa||'').trim().length>1))||'Elige una opción'}},
+
+ lk3:{ver:function(){return lk()},html:function(){
+   return titulo('¿Qué necesitas para sentirte seguro/a?','La empresa debe tomar medidas para protegerte mientras se investiga.')+
+     chips('lkResguardoPide',['No trabajar cerca de esa persona','Cambiar mi horario','Cambiar mi jefatura directa','No necesito nada por ahora','Otra'])+
+     '<label class="l">¿Quieres apoyo psicológico gratuito de '+esc(INFO.oal)+'?</label>'+sino('lkPsico');
+ },ok:function(){return (!!R.lkResguardoPide&&!!R.lkPsico)||'Responde las dos preguntas'}},
+
+ testigos:{alt:1,campos:['hayTestigos'],html:function(){
+   var h=titulo('¿Alguien vio lo que pasó?')+sino('hayTestigos');
+   if(R.hayTestigos==='SI'){R.testigos=R.testigos&&R.testigos.length?R.testigos:[{nombre:'',cargo:''}];
+     h+=R.testigos.map(function(t,i){var T='R.testigos['+i+']';return '<div class="tst"><label class="l" style="margin-top:0">Testigo '+(i+1)+(i?' <button class="link" style="float:right;padding:0;font-size:14px" onclick="R.testigos.splice('+i+',1);pintar()">Quitar</button>':'')+'</label>'+
+       '<input placeholder="Nombre y apellido" value="'+esc(t.nombre)+'" oninput="'+T+'.nombre=this.value;botones()">'+
+       '<div class="chips"><button class="chip'+(t.externo===false?' on':'')+'" onclick="'+T+'.externo=false;pintar()">🏢 Trabaja en la empresa</button><button class="chip'+(t.externo===true?' on':'')+'" onclick="'+T+'.externo=true;pintar()">🚶 Es de afuera</button></div>'+
+       (t.externo===true?'<input placeholder="¿De dónde es? Ej: cliente, chofer de Transportes X, contratista" value="'+esc(t.empresaExt||'')+'" oninput="'+T+'.empresaExt=this.value">'
+        :t.externo===false?'<input placeholder="Cargo (si lo sabes)" value="'+esc(t.cargo||'')+'" oninput="'+T+'.cargo=this.value">':'')+
+       '<input style="margin-top:8px" type="tel" placeholder="Teléfono (opcional, para pedirle su versión)" value="'+esc(t.telefono||'')+'" oninput="'+T+'.telefono=this.value"></div>'}).join('')+
+       (R.testigos.length<3?'<p><button class="link" onclick="R.testigos.push({nombre:\'\',cargo:\'\'});pintar()">+ Agregar otro testigo</button></p>':'');}
+   return h+altFila();
+ },ok:function(){return R.hayTestigos==='NO'||(R.hayTestigos==='SI'&&(R.testigos||[]).some(function(t){return t.nombre.trim()}))||'Responde si alguien lo vio'}},
+
+ ap_datos:{alt:1,campos:['run','cargo'],guia:'Revisa tu RUT y tu cargo y toca <b>Siguiente</b>',html:function(){
+   return titulo('Tus datos','Para que tu aporte quede a tu nombre en la investigación.')+
+     '<div class="yo"><div class="nom">'+esc(INV.nombre)+'</div><small>'+esc(CALIDAD[INV.tipo]||'')+'</small></div>'+
+     '<label class="l">Tu RUT</label>'+campo('run','12345678-9','text','autocapitalize="characters"')+
+     '<label class="l">'+(INV.externo?'¿De dónde eres? (empresa o relación)':'Tu cargo')+'</label>'+campo('cargo',INV.externo?'Ej: cliente, chofer de Transportes X':'Ej: operador de grúa')+altFila();
+ },ok:function(){var run=(R.run||'').trim();if(!INV.externo&&run.length>6&&!rutOk(run))return 'El RUT no es válido. Revise los números y el dígito verificador (el último, puede ser K).';return ((INV.externo||run.length>6)&&(R.cargo||'').trim().length>1)||'Escriba su RUT y su cargo (o toque "No sé")'}},
+ ap_donde:{auto:1,alt:1,campos:['comoSupo'],html:function(){
+   var dir=INV.tipo==='directo';
+   return titulo(dir?'¿Dónde estabas tú cuando pasó?':'¿Cómo te enteraste de lo que pasó?')+
+     opciones('comoSupo',dir?[{v:'Lo vi en el momento',ic:'👀',tx:'Estaba ahí y lo vi'},{v:'Estaba cerca y lo escuché',ic:'👂',tx:'Estaba cerca y lo escuché'},{v:'Llegué justo después',ic:'🏃',tx:'Llegué justo después'}]
+       :[{v:'Me lo contó el afectado',ic:'🗣️',tx:'Me lo contó el afectado'},{v:'Me lo contó otro compañero',ic:'👥',tx:'Me lo contó otro compañero'},{v:'Llegué después y vi cómo quedó',ic:'🏃',tx:'Llegué después y vi cómo quedó'},{v:'Me avisaron por teléfono o radio',ic:'📞',tx:'Me avisaron por teléfono o radio'}])+
+     '<label class="l">¿Dónde estabas exactamente? (opcional)</label>'+campo('donde','Ej: a 5 metros, en el pasillo 3')+altFila();
+ },ok:function(){return !!R.comoSupo||'Elige una opción'}},
+ ap_vio:{alt:1,campos:['queVio'],html:function(){
+   return titulo('¿Qué viste o supiste?','Marca todo lo que corresponda')+chips('queVio',['El momento exacto en que pasó','Lo que estaba haciendo antes','Cómo quedó el lugar después','Una condición peligrosa (orden, piso, equipo)','Que faltaba EPP o protección','Que había apuro o presión','Ayudé al afectado','Otro'],1)+altFila();
+ },ok:function(){return (R.queVio||[]).length>0||'Marca al menos una opción (o toca "No sé")'}},
+
+ fotos:{ver:function(){return !lk()},html:function(){
+   R.fotos=R.fotos||[];
+   return titulo('¿Puedes sacar una foto?','Del lugar, del equipo o de lo que pasó. Es opcional.')+
+     '<label class="op on" style="cursor:pointer"><span class="ic">📷</span><span>Sacar o elegir foto</span><input type="file" accept="image/*" multiple style="display:none" onchange="fotos(this)"></label>'+
+     '<div class="fotos">'+R.fotos.map(function(f,i){return '<img src="data:image/jpeg;base64,'+f+'" onclick="R.fotos.splice('+i+',1);pintar()" title="Tocar para quitar">'}).join('')+'</div>'+
+     (R.fotos.length?'<p class="sub">Toca una foto para quitarla.</p>':'');
+ }},
+
+ sugerencia:{ver:function(){return !lk()},html:function(){
+   return titulo('¿Cómo crees que se podría evitar?','Tu opinión es importante para la investigación. Es opcional.')+texto('sugerencia','Ej: poner una baranda, más orden en el pasillo, más tiempo para cargar...');
+ }},
+
+ resumen:{html:function(){
+   var filas;
+   if(MODO==='aporte'){filas=[['Quién',INV.nombre+' — '+(CALIDAD[INV.tipo]||'')],['RUT y cargo',[R.run,R.cargo].filter(Boolean).join(' · ')],['Caso',CASO.id+' — '+CASO.tipos.join(' + ')],
+     ['Cómo supiste',[R.comoSupo,R.donde].filter(Boolean).join(' — ')],['Qué viste o supiste',(R.queVio||[]).join(', ')],['Lo que contaste',R.relato]];
+     return titulo('Revisa y firma','Si algo está mal, usa <b>Atrás</b> para corregir.')+resFirma(filas)}
+   var f=fechaISO();filas=[['Quién',YO.nombre+' — '+YO.sucursal],['Qué',R.tipos.join(' + ')],['Cuándo',dma(f)+' '+(R.horaExacta||R.momento||'')],
+     ['Dónde',has(T_TRA)&&R.tipo===T_TRA?R.trayectoLugar:[esOtro(R.sucEvento)?R.sucEventoOtro:'Sucursal '+(R.sucEvento||''),R.lugar,R.lugarDetalle,R.lugarDireccion].filter(Boolean).join(' — ')]];
+   if(!lk())filas.splice(1,0,['Tus datos',[R.direccion,R.comuna,R.telefono].filter(Boolean).join(' · ')]);
+   if(R.horaEntrada||R.horaSalida)filas.push(['Horario ese día',(R.horaEntrada||'—')+' a '+(R.horaSalida||'—')]);
+   if(R.partes&&R.partes.length)filas.push(['Parte del cuerpo',R.partes.join(', ')]);
+   if(R.eva!==undefined&&R.eva!=='')filas.push(['Dolor',R.eva+' de 10']);
+   if(lk())filas.push(['Persona denunciada',R.lkDenunciado]);
+   filas.push(['Lo que contaste',R.relato]);
+   var pend=Object.keys(R._alt||{});if(pend.length)filas.push(['Quedó pendiente / no sé',pend.length+' pregunta(s). Prevención te ayudará a completarlas.']);
+   return titulo('Revisa y firma','Si algo está mal, usa <b>Atrás</b> para corregir.')+resFirma(filas);
+ },ok:function(){return !R.verdad?'Marca la casilla "Declaro que lo que informo es verdad"':(FIRMA&&FIRMA.vacio()?'Falta tu firma':true)},sig:'✔ Enviar',accion:enviar,
+   guia:'Revisa, marca la casilla, <b>firma con el dedo</b> y toca <b>Enviar</b>',despues:function(){FIRMA=pad('cFirma')}},
+ _firma:{ver:function(){return false},html:function(){return '<label class="check"><input type="checkbox" id="verdad" '+(R.verdad?'checked':'')+' onchange="R.verdad=this.checked;botones()"> Declaro que lo que informo es verdad.</label>'+
+     '<div class="fila"><b style="font-size:16px;color:var(--az)">Firma con tu dedo aquí</b><button class="borrar" onclick="FIRMA.borrar();botones()">Borrar</button></div><canvas class="firma" id="cFirma"></canvas>';
+ }},
+
+ fin:{ver:function(){return false},nav:0,guia:'¡Listo! Ya puedes cerrar esta página',html:function(){
+   if(MODO==='aporte')return '<div class="grande">🙏</div>'+titulo('¡Gracias '+esc(INV.saludo)+'!','Tu aporte quedó firmado y guardado en el caso <b>'+esc(R._id)+'</b>.')+
+     caja('info','Prevención lo usará para encontrar la causa y tomar medidas para que no se repita. Si te contactan para más detalles, cuéntales lo que sepas.')+
+     caja('ok','Ya puedes cerrar esta página.');
+   var pasos=[];
+   if(lk())pasos=['Tu denuncia quedó registrada en forma <b>reservada</b>.','La empresa debe tomar medidas para protegerte y ofrecerte apoyo psicológico de '+esc(INFO.oal)+'.',
+     'Prevención te contactará para tomar tu declaración.','También puedes denunciar directamente en la Dirección del Trabajo.'];
+   else{
+     if(acc())pasos.push('Tu jefatura debe enviarte a '+esc(INFO.oal)+' con la <b>DIAT</b> (dentro de 24 horas).');
+     if(has(T_EP))pasos.push('Tu jefatura debe enviarte a evaluación a '+esc(INFO.oal)+' con la <b>DIEP</b>.');
+     pasos.push('Tu jefatura y prevención ya recibieron el aviso.');
+     if(MODO==='qr')pasos.push('Te contactarán para revisar tu declaración.');
+     pasos.push('Se investigarán las causas para que no se repita.');
+   }
+   return '<div class="grande">✅</div>'+titulo(MODO==='trab'?'¡Declaración enviada!':'¡Reporte enviado!','Gracias '+esc(YO.saludo)+'. Reportar ayuda a que nadie más se lesione.')+
+     '<div class="yo"><small>Tu número de caso</small><div class="nom">'+esc(R._id)+'</div><small>Anótalo o sácale una foto a esta pantalla.</small></div>'+
+     caja('info','<b>¿Qué pasa ahora?</b><ol>'+pasos.map(function(p){return '<li>'+p+'</li>'}).join('')+'</ol>')+
+     (R.urgente==='SI'?caja('ro','Recuerda: atiéndete en '+esc(INFO.oal)+(INFO.fonoOal?' — fono <b>'+esc(INFO.fonoOal)+'</b>':'')+'.'):'')+
+     mutualCard()+btnPdf()+
+     (MODO==='qr'?'<button class="op" onclick="location.reload()"><span class="ic">↩</span><span>Hacer otro reporte</span></button>':caja('ok','Ya puedes cerrar esta página.'));
+ }}
+};
+var PASOS_CUERPO=['cuando','hora','horario','tray1','tray2','tray3','donde','actividad','forma','incidente','dano','ep1','ep2','lk1','lk2',
+  'relato','partes','tipoLesion','eva','atencion','lk3','testigos','fotos','sugerencia','resumen'];
+var ORDEN=['inicio','rut','confirma','tipo','extra','urgente','datos'].concat(PASOS_CUERPO);
+var ORDEN_TRAB=['inicio','datos'].concat(PASOS_CUERPO);
+var ORDEN_AP=['inicio','ap_datos','ap_donde','ap_vio','relato','fotos','sugerencia','resumen'];
+function ordenActual(){return MODO==='aporte'?ORDEN_AP:MODO==='trab'?ORDEN_TRAB:ORDEN}
+
+// ================== MOTOR ==================
+function rutOk(r){r=String(r||'').toUpperCase().replace(/[^0-9K]/g,'');if(r.length<2)return false;var c=r.slice(0,-1),dv=r.slice(-1),sum=0,m=2;if(!/^\d+$/.test(c))return false;
+  for(var i=c.length-1;i>=0;i--){sum+=+c[i]*m;m=m===7?2:m+1}var e=11-(sum%11);e=e===11?'0':e===10?'K':String(e);return e===dv}
+// Lo que la voz dice: siglas y abreviaturas como palabras
+function hablable(t){return String(t||'').replace(/\bEj\.?:?/g,'por ejemplo').replace(/\bN°/g,'número').replace(/\bAv\./g,'avenida').replace(/\bRUT\b/g,'rut').replace(/\bRUN\b/g,'run')
+  .replace(/\bDIAT\b/g,'diat').replace(/\bDIEP\b/g,'diep').replace(/\bEVA\b/g,'eva').replace(/\bOAL\b/g,'o a ele').replace(/\bAFP\b/g,'a efe pe').replace(/\bACHS\b/g,'a ce hache ese').replace(/\bhrs?\.?\b/gi,'horas').replace(/\bSEREMI\b/g,'seremi')}
+var _UP=null;
+function visible(id){var p=PASOS[id];return !p.ver||p.ver()}
+function pintar(){
+  var p=PASOS[ACT],mismo=(_UP===ACT),y0=window.scrollY;_UP=ACT;
+  $('m').innerHTML=p.html();
+  var nav=p.nav!==0;$('nav').classList.toggle('hide',!nav);
+  if(p.despues)p.despues();
+  var vis=ordenActual().filter(visible),i=vis.indexOf(ACT);
+  $('prog').style.width=(ACT==='fin'?100:Math.max(3,Math.round((i<0?0:i)/(vis.length-1)*100)))+'%';
+  botones();
+  if(mismo)try{window.scrollTo(0,y0)}catch(e){}
+  if(VOZ&&!mismo)setTimeout(leer,250);
+}
+function valido(silencio){var p=PASOS[ACT];if(!p.ok)return true;var r=p.ok();return r===true}
+function botones(){
+  var p=PASOS[ACT];
+  $('bSig').textContent=ENVIANDO?'Enviando...':(p.sig||'Siguiente ▶');
+  $('bSig').disabled=ENVIANDO;
+  $('bAtras').style.visibility=PILA.length?'visible':'hidden';
+  guia();
+}
+
+// ---- Globo de ayuda: mover (arrastrar) y minimizar; recuerda la posición ----
+function lsG(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function arrastrable(cont,key){
+  var ini=null,mov=false;
+  function pon(x,y){var w=cont.offsetWidth,h=cont.offsetHeight;x=Math.max(4,Math.min(window.innerWidth-w-4,x));y=Math.max(4,Math.min(window.innerHeight-h-4,y));
+    cont.style.left=x+'px';cont.style.top=y+'px';cont.style.right='auto';cont.style.bottom='auto';cont.classList.add('movida')}
+  cont.addEventListener('pointerdown',function(e){if(!e.target.closest('.grip,.miniG'))return;var r=cont.getBoundingClientRect();ini={x:e.clientX,y:e.clientY,l:r.left,t:r.top};mov=false;
+    try{e.target.setPointerCapture(e.pointerId)}catch(_){}});
+  cont.addEventListener('pointermove',function(e){if(!ini)return;var dx=e.clientX-ini.x,dy=e.clientY-ini.y;if(!mov&&Math.abs(dx)+Math.abs(dy)<6)return;mov=true;e.preventDefault();pon(ini.l+dx,ini.t+dy)});
+  cont.addEventListener('pointerup',function(){if(ini&&mov){var r=cont.getBoundingClientRect();lsG(key+'Pos',JSON.stringify([r.left,r.top]))}ini=null;setTimeout(function(){mov=false},0)});
+  cont.addEventListener('click',function(e){if(mov){e.stopPropagation();e.preventDefault()}},true);
+  var p=null;try{p=JSON.parse(lsG(key+'Pos')||'null')}catch(e){}if(p)setTimeout(function(){pon(p[0],p[1])},0);
+  if(lsG(key+'Min')==='1')cont.classList.add('min');
+  window.addEventListener('resize',function(){if(cont.classList.contains('movida')){var r=cont.getBoundingClientRect();pon(r.left,r.top)}});
+}
+function minG(id,key,si){var c=document.getElementById(id);c.classList.toggle('min',si);lsG(key+'Min',si?'1':'0');
+  if(c.classList.contains('movida')){var r=c.getBoundingClientRect();c.style.left=Math.max(4,Math.min(window.innerWidth-c.offsetWidth-4,r.left))+'px';c.style.top=Math.max(4,Math.min(window.innerHeight-c.offsetHeight-4,r.top))+'px'}}
+function centrarG(id,key){var c=document.getElementById(id);c.classList.remove('movida');c.style.left=c.style.top=c.style.right=c.style.bottom='';lsG(key+'Pos','')}
+
+// ---- Manito que guía + voz ----
+function textoGuia(){var p=PASOS[ACT];if(!p)return '';
+  if((R._alt||{})[ACT])return 'Marcaste <b>'+R._alt[ACT]+'</b>. Toca <b>Siguiente</b> 👉';
+  if(p.ok&&valido(true)&&p.nav!==0)return p.sig?'Listo, toca <b>'+esc(p.sig.replace(/[✔▶]/g,'').trim())+'</b>':'¡Bien! Ahora toca <b>Siguiente</b>';
+  return p.guia||(p.ok?'Responde y toca <b>Siguiente</b>':'Si quieres, completa esto y toca <b>Siguiente</b>');}
+function guia(){var g=$('guia');if(!g)return;var p=PASOS[ACT],nav=p.nav!==0;
+  if(ACT==='fin'&&!VOZ){g.classList.add('hide');return}
+  g.classList.remove('hide');g.classList.toggle('sinnav',!nav);$('mano').textContent=nav?'👇':'👆';$('guiaTx').innerHTML=textoGuia();
+  $('bVoz').textContent=VOZ?'🔇 Silenciar':'🔊 Escúchame';$('bVoz').classList.toggle('on',VOZ);}
+function plano(h){var d=document.createElement('div');d.innerHTML=h;return (d.textContent||'').replace(/\s+/g,' ').trim()}
+var VOCES=[];
+function vozES(){var vs=window.speechSynthesis?speechSynthesis.getVoices():[];if(vs.length)VOCES=vs;
+  var p=[/Google español de Estados Unidos/i,/es-US/i,/es-MX/i,/es-419/i,/es-CL/i,/Google español/i,/^es/i];
+  for(var i=0;i<p.length;i++){var v=VOCES.find(function(x){return p[i].test(x.name)||p[i].test(x.lang)});if(v)return v}return null}
+if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=vozES}
+var VOZ_PEND=null;function vozLista(){return !navigator.userActivation||navigator.userActivation.hasBeenActive}
+['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){if(VOZ_PEND&&VOZ){var t=VOZ_PEND;VOZ_PEND=null;setTimeout(function(){hablar(t,1)},120)}},true)});
+function hablar(t,mudo){
+  if(!vozLista()){VOZ_PEND=t;return}
+  if(!window.speechSynthesis){aviso('Este celular no tiene voz disponible');return}
+  t=hablable(t);var s=speechSynthesis,hecho=false;try{s.cancel()}catch(e){}
+  var go=function(){if(hecho)return;hecho=true;var v=vozES(),u=new SpeechSynthesisUtterance(t);
+    if(v){u.voice=v;u.lang=v.lang}else u.lang='es-ES';u.rate=1;u.volume=1;
+    u.onerror=function(e){if(!mudo&&e.error!=='interrupted'&&e.error!=='canceled')aviso('No se pudo reproducir la voz. Sube el volumen.')};
+    s.speak(u);setTimeout(function(){try{s.resume()}catch(e){}},150)};
+  if(vozES())setTimeout(go,150);else{s.onvoiceschanged=function(){vozES();go()};setTimeout(go,900)}}
+function leer(){var h1=document.querySelector('#m h1'),sb=document.querySelector('#m .sub');
+  hablar([h1?h1.textContent:'',sb?sb.textContent:'',plano(textoGuia())].filter(Boolean).join('. ').replace(/[\u{1F300}-\u{1FAFF}☀-➿️]/gu,''))}
+function voz(){VOZ=!VOZ;if(VOZ)leer();else try{speechSynthesis.cancel()}catch(e){}guia()}
+function siguiente(){
+  if(REC){REC.stop();REC=null}
+  var p=PASOS[ACT];
+  if(p.ok&&!(R._alt||{})[ACT]){var r=p.ok();if(r!==true){aviso(r);return}}
+  if(p.accion){p.accion();return}
+  var O=ordenActual(),i=O.indexOf(ACT);
+  for(var j=i+1;j<O.length;j++)if(visible(O[j])){ir(O[j]);return}
+}
+function ir(id,sinPila){if(!sinPila&&ACT!==id&&ACT!=='noinscrito')PILA.push(ACT);ACT=id;R._err='';pintar();window.scrollTo(0,0)}
+function atras(){if(REC){REC.stop();REC=null}if(!PILA.length)return;ACT=PILA.pop();pintar();window.scrollTo(0,0)}
+function aviso(t){var d=document.createElement('div');d.className='caja ro';d.style.cssText='position:fixed;left:12px;right:12px;top:96px;z-index:9;box-shadow:0 2px 10px rgba(0,0,0,.25)';d.innerHTML='⚠ '+t;document.body.appendChild(d);setTimeout(function(){d.remove()},3000)}
+
+function eligeTipo(t){R.tipo=t;R.extras=(R.extras||[]).filter(function(x){return x!==t});actualizaTipos();pintar();setTimeout(siguiente,250)}
+function actualizaTipos(){var t=R.tipo;R.tipos=t===T_LK?[T_LK]:[t].concat(R.extras||[])}
+// recalcula los tipos cada vez que se marcan extras
+var _elige=elige;elige=function(c,v,m){_elige(c,v,m);if(c==='extras'){actualizaTipos()}};
+
+function fechaISO(){return R.dia==='ayer'?hoyISO(1):R.dia==='otro'?R.fechaOtra:hoyISO()}
+
+// ---- Identificación ----
+function buscar(){
+  ENVIANDO=true;botones();
+  google.script.run.withSuccessHandler(function(r){
+    ENVIANDO=false;
+    if(r.error==='NO_INSCRITO'){ir('noinscrito');return}
+    if(r.error==='INACTIVO'){R._err='Hola '+esc(r.nombre)+', apareces como <b>INACTIVO</b> en la nómina. Avisa a tu jefatura para que actualice tu inscripción.';pintar();return}
+    if(r.error){R._err=esc(r.msg);pintar();return}
+    R._cand=r.candidatos;ir('confirma');
+  }).withFailureHandler(function(e){ENVIANDO=false;R._err=esc(e.message);pintar()}).identificar(R.q);
+}
+function soyYo(i){YO=R._cand[i];R.k=YO.k;$('hSub').textContent=YO.nombre+' · '+YO.sucursal+(SES?' · por '+SESNOM:'');
+  if(SES){PILA=[];precarga();ir('tipo',true)}else ir('clave')}
+function precarga(){google.script.run.withSuccessHandler(function(p){aplicaPre(p)}).withFailureHandler(function(){}).datosTrabajador(R.k,SES)}
+function aplicaPre(p){for(var k in (p||{}))if(p[k]&&!R[k])R[k]=p[k]}
+function revisarClave(){
+  ENVIANDO=true;botones();
+  google.script.run.withSuccessHandler(function(r){
+    ENVIANDO=false;
+    if(!r.ok){R._err='Clave incorrecta. '+(r.quedan>0?'Te quedan '+r.quedan+' intento(s).':'')+'<br>Recuerda: primer nombre + año de nacimiento (ej: juan1985).';pintar();return}
+    var rec=$('recordar')&&$('recordar').checked;
+    if(rec)ls('rep_cred',JSON.stringify({q:R._modo==='nombre'?'':R.q,k:YO.nombre,c:R.clave}));else ls('rep_cred',null);
+    PILA=[];precarga();ir('tipo',true);
+  }).withFailureHandler(function(e){ENVIANDO=false;R._err=esc(e.message);pintar()}).verificarClave(R.k,R.clave);
+}
+
+// ---- Fotos ----
+function fotos(inp){
+  Array.prototype.forEach.call(inp.files,function(f){
+    if((R.fotos||[]).length>=6)return;
+    var rd=new FileReader();rd.onload=function(){var img=new Image();img.onload=function(){
+      var max=1280,w=img.width,h=img.height;if(w>max||h>max){var k=max/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}
+      var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+      R.fotos.push(c.toDataURL('image/jpeg',0.72).split(',')[1]);pintar();
+    };img.src=rd.result};rd.readAsDataURL(f);
+  });
+}
+
+// ---- Firma ----
+function pad(id){
+  var c=$(id),x=c.getContext('2d'),dib=false,usado=false,r=c.getBoundingClientRect(),k=window.devicePixelRatio||1;
+  c.width=Math.round(r.width*k);c.height=Math.round(r.height*k);x.scale(k,k);x.lineWidth=2.6;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#0b2a66';
+  function pos(e){var b=c.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]}
+  c.addEventListener('pointerdown',function(e){e.preventDefault();dib=true;usado=true;try{c.setPointerCapture(e.pointerId)}catch(_){}var p=pos(e);x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[0]+.1,p[1]+.1);x.stroke()});
+  c.addEventListener('pointermove',function(e){if(!dib)return;e.preventDefault();var p=pos(e);x.lineTo(p[0],p[1]);x.stroke()});
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){c.addEventListener(ev,function(){if(dib){dib=false;botones()}})});
+  return {borrar:function(){x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.restore();usado=false},
+    vacio:function(){return !usado},png:function(){return c.toDataURL('image/png').split(',')[1]}};
+}
+
+// ---- Resumen + firma ----
+function resFirma(filas){
+  return '<div class="res">'+filas.map(function(x){return '<div><b>'+x[0]+'</b>'+esc(x[1]||'—')+'</div>'}).join('')+'</div>'+PASOS._firma.html()}
+// ---- Datos para la mutualidad ----
+function mutualCard(){var M=R._mutual;if(!M||lk()||!lesion())return '';
+  var f=function(a,b){return '<div><b>'+a+'</b>'+esc(b||'—')+'</div>'};
+  var txt='CASO '+M.evento.caso+' — '+M.evento.tipo+'\nFecha: '+M.evento.fecha+' '+M.evento.hora+'\nLugar: '+M.evento.lugar+(M.evento.direccion?' ('+M.evento.direccion+')':'')+
+    '\n\nEMPRESA: '+M.empresa.razon+'\nRUT empresa: '+(M.empresa.rut||'—')+'\nDirección: '+(M.empresa.direccion||'—')+'\nSucursal: '+M.empresa.sucursal+(M.empresa.dirSucursal?' — '+M.empresa.dirSucursal:'')+
+    '\nActividad: '+(M.empresa.actividad||'—')+'\nOrganismo: '+M.empresa.oal+(M.empresa.adherente?' · N° adherente '+M.empresa.adherente:'')+
+    '\n\nYO: '+M.trabajador.nombre+' · RUT '+M.trabajador.run+'\nCargo: '+(M.trabajador.cargo||'—')+' · Ingreso: '+(M.trabajador.ingreso||'—')+'\nHorario ese día: '+M.evento.horario;
+  return '<div class="mutual"><h3>📋 Datos para la mutualidad</h3><p class="sub" style="margin:0 0 4px;font-size:14px">Muéstrale esto a la persona que te atienda en '+esc(M.empresa.oal)+'.</p>'+
+    f('Empresa',M.empresa.razon)+f('RUT empresa',M.empresa.rut)+f('Dirección empresa',M.empresa.direccion)+f('Sucursal',M.empresa.sucursal+(M.empresa.dirSucursal?' — '+M.empresa.dirSucursal:''))+
+    f('Actividad económica',M.empresa.actividad)+f('Organismo administrador',M.empresa.oal+(M.empresa.adherente?' · N° adherente '+M.empresa.adherente:''))+
+    f('Tu cargo',M.trabajador.cargo)+f('Fecha de ingreso',M.trabajador.ingreso)+f('Tu horario ese día',M.evento.horario)+f('Dónde pasó',M.evento.lugar+(M.evento.direccion?' — '+M.evento.direccion:''))+'</div>'+
+    '<a class="op wsp" href="https://wa.me/?text='+encodeURIComponent(txt)+'" target="_blank"><span class="ic">📲</span><span>Guardarlo en mi WhatsApp<small style="color:#eaffea">Mándatelo a ti mismo para tenerlo a mano</small></span></a>'+
+    (String(R.correo||'').indexOf('@')>0?caja('ok','📧 También te enviamos una copia a <b>'+esc(R.correo)+'</b> con el PDF de tu declaración.'):'');
+}
+
+// ---- Descargar el PDF de la declaración (para llevarlo a la mutualidad) ----
+function btnPdf(){if(!R._pdf||!R._pdf.b64)return '';
+  return '<button class="op pdfB" onclick="bajarPdf()"><span class="ic">⬇</span><span>Descargar mi declaración (PDF)<small>'+(lesion()&&!lk()?'Llévala a '+esc(INFO.oal)+' junto a estos datos':'Guárdala en tu celular')+'</small></span></button>'}
+function bajarPdf(){try{var b=atob(R._pdf.b64),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+  var url=URL.createObjectURL(new Blob([u],{type:'application/pdf'})),a=document.createElement('a');a.href=url;a.download=R._pdf.nombre||('Declaracion caso '+R._id+'.pdf');
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(url);a.remove()},4000)}catch(e){aviso('No se pudo descargar: '+esc(e.message))}}
+// ---- Enviar ----
+function conOtros(){var g={};Object.keys(R).forEach(function(k){if(!/Otro$/.test(k)||!(R[k]||'').trim())return;var b=k.slice(0,-4),t=R[k].trim();if(!(b in R))return;g[b]=R[b];
+    R[b]=Array.isArray(R[b])?R[b].map(function(x){return esOtro(x)?x+': '+t:x}):(esOtro(R[b])?R[b]+': '+t:R[b])});return g}
+function enviar(){
+  if(ENVIANDO)return;
+  var _g=conOtros();setTimeout(function(){for(var k in _g)R[k]=_g[k]},0);
+  if(MODO==='aporte'){
+    var ap={run:R.run||'',cargo:R.cargo||'',donde:R.donde||'',comoSupo:R.comoSupo||'',queVio:R.queVio||[],relato:R.relato||'',sugerencia:R.sugerencia||'',
+      pendientes:R._alt||{},fotos:R.fotos||[],firma:FIRMA.png()};
+    ENVIANDO=true;botones();
+    google.script.run.withSuccessHandler(function(r){ENVIANDO=false;R._id=r.id;R._pdf=r.pdf||null;PILA=[];ir('fin',true)})
+      .withFailureHandler(function(e){ENVIANDO=false;botones();aviso(esc(e.message))}).responderInvitacion(TK,ap);
+    return;
+  }
+  var hora=R.horaExacta||(R.momento||'');
+  var rel=R.relato||'';
+  var forma=(R.forma||[]).concat(R.formaInc||[]);
+  if(has(T_DAN)&&!has(T_ACC)&&!has(T_INC)&&R.danoBien)forma.push('Daño a: '+R.danoBien);
+  var envio={tipos:R.tipos,fecha:fechaISO(),hora:hora,momento:R.momento||'',
+    lugar:has(T_TRA)&&R.tipo===T_TRA?'Trayecto':(R.lugar||''),lugarDetalle:has(T_TRA)&&R.tipo===T_TRA?(R.trayectoLugar||''):(R.lugarDetalle||''),
+    actividad:R.actividad||'',habitual:R.habitual||'',forma:forma,potencial:R.potencial||[],relato:rel,sugerencia:R.sugerencia||'',
+    partes:(R.partes||[]).filter(function(p){return p!=='Ninguna'}),eva:R.eva===undefined?'':R.eva,tipoLesion:R.tipoLesion||'',
+    urgente:R.urgente||'',atencion:R.atencion||'',motivoNegativa:R.motivoNegativa||'',
+    trayectoSentido:R.trayectoSentido||'',trayectoOrigen:R.trayectoSentido?R.trayectoSentido.split(' → ')[0]:'',trayectoDestino:R.trayectoSentido?(R.trayectoSentido.split(' → ')[1]||''):'',
+    trayectoMedio:R.trayectoMedio||'',trayectoPrueba:(R.trayectoPrueba||[]).join(', '),
+    danoBien:R.danoBien||'',danoCodigo:R.danoCodigo||'',danoTerceros:R.danoTerceros||'',danoDesc:has(T_DAN)?rel:'',
+    epSintomas:R.epSintomas||[],epDesde:R.epDesde||'',epTarea:R.epTarea||'',epAgente:(R.epAgente||[]).filter(function(a){return a!=='No sé'}),
+    lkConducta:R.lkConducta||[],lkDenunciado:R.lkDenunciado||'',lkFrecuencia:R.lkFrecuencia||'',lkResguardoPide:R.lkResguardoPide||'',lkPsico:R.lkPsico||'',
+    testigos:R.hayTestigos==='SI'?(R.testigos||[]).filter(function(t){return t.nombre.trim()}):[],
+    direccion:R.direccion||'',comuna:R.comuna||'',telefono:R.telefono||'',correo:R.correo||'',contrato:R.contrato||'',
+    horaEntrada:R.horaEntrada||'',horaSalida:R.horaSalida||'',lugarDireccion:R.lugarDireccion||'',pendientes:R._alt||{},
+    sucEvento:has(T_TRA)&&R.tipo===T_TRA?'':String(R.sucEvento||'').replace(/:.*$/,''),sucEventoOtro:R.sucEventoOtro||'',
+    fotos:R.fotos||[],firma:FIRMA.png()};
+  ENVIANDO=true;botones();
+  var ok=function(r){ENVIANDO=false;R._id=r.id;R._mutual=r.mutual||null;R._pdf=r.pdf||null;PILA=[];ir('fin',true)};
+  var ko=function(e){ENVIANDO=false;botones();aviso(esc(e.message));if(MODO==='qr'&&/RUT|clave/.test(e.message)){PILA=[];ir('rut',true)}};
+  if(MODO==='trab')google.script.run.withSuccessHandler(ok).withFailureHandler(ko).responderInvitacion(TK,envio);
+  else google.script.run.withSuccessHandler(ok).withFailureHandler(ko).enviarReporte(R.k,envio,SES);
+}
+
+// ================== INICIO ==================
+(function(){ /* Ingreso desde el Portal Integra: no pide clave */
+  var m=location.hash.match(/sso=([^&]+)/);if(!m)return;
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  google.script.run.withSuccessHandler(function(r){SES=r.token;SESNOM=r.u.nombre;
+    var b=document.createElement('div');b.className='caja ok';b.style.margin='0 0 12px';b.innerHTML='🔓 Ingresaste desde el Portal: <b>'+esc(SESNOM)+'</b>. No se pedirá clave al trabajador.';
+    b.style.cssText='max-width:560px;margin:12px auto 0';document.body.insertBefore(b,$('m'));
+  }).withFailureHandler(function(e){aviso(esc(e.message))}).ssoLogin(decodeURIComponent(m[1]));
+})();
+TK=(location.search.match(/[?&]i=([^&]+)/)||[])[1]||'';
+if(TK){
+  google.script.run.withSuccessHandler(function(r){
+    if(!r||r.usada){$('hSub').textContent='';$('m').innerHTML='<div class="grande">✅</div>'+titulo('Este enlace ya fue usado','Tu respuesta ya quedó registrada, o el enlace fue anulado. Si necesitas agregar algo, avisa a prevención.');return}
+    INFO=r.info;INV=r.inv;CASO=r.caso;MODO=INV.tipo==='trabajador'?'trab':'aporte';
+    YO={nombre:INV.nombre,saludo:INV.saludo,sucursal:CASO.sucursal,empresa:CASO.empresa};
+    $('hTit').textContent=(MODO==='trab'?'Tu declaración — ':'Aporte a la investigación — ')+INFO.cliente;$('hSub').textContent=INV.nombre+' · Caso '+CASO.id;
+    if(MODO==='trab'){R.tipos=CASO.tipos.slice();R.tipo=R.tipos[0];R.extras=R.tipos.slice(1);aplicaPre(r.pre);
+      if(CASO.fecha===hoyISO())R.dia='hoy';else if(CASO.fecha===hoyISO(1))R.dia='ayer';else if(CASO.fecha){R.dia='otro';R.fechaOtra=CASO.fecha}
+      if(/^\d{1,2}:\d{2}$/.test(CASO.hora||''))R.horaExacta=CASO.hora;
+      var a=String(CASO.area||'').split(' — ');if(a[0]){R.lugar=a[0];R.lugarDetalle=a.slice(1).join(' — ');if(INFO.lugares.indexOf(a[0])<0)INFO.lugares.push(a[0])}
+    }else R.cargo=INV.cargo||INV.empresaExt||'';
+    pintar();
+  }).withFailureHandler(function(e){$('m').innerHTML=caja('ro','No se pudo cargar: '+esc(e.message))}).getInvitacion(TK);
+}else if(!/sso=/.test(location.hash)){
+  /* Los casos los ingresa solo el personal autorizado (desde el Portal). Los demás declaran con el link personal que se les envía. */
+  $('hTit').textContent='Reporte de eventos';$('hSub').textContent='';
+  $('m').innerHTML='<div class="grande">🔒</div>'+titulo('Los casos los ingresa el equipo de prevención','Si ocurrió un accidente, un incidente o un daño, avise de inmediato a su jefatura o al área de prevención. Ellos registrarán el caso y le enviarán un <b>link personal</b> para que usted entregue su declaración.');
+}else
+google.script.run.withSuccessHandler(function(i){
+  INFO=i;$('hTit').textContent='Reportar un evento — '+i.cliente;$('hSub').textContent='Accidentes, incidentes, daños, molestias y Ley Karin';pintar();
+}).withFailureHandler(function(e){$('m').innerHTML=caja('ro','No se pudo cargar: '+esc(e.message))}).infoPublica();
+arrastrable($('guia'),'gR');
+window.addEventListener('beforeunload',function(e){if(YO&&ACT!=='fin'&&ACT!=='inicio'){e.preventDefault();e.returnValue=''}});
+</script>
+</body>
+</html>
