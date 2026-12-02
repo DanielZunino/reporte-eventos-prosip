@@ -831,7 +831,6 @@ function entrar(){
   $('loginMsg').textContent='Validando...';
   google.script.run.withSuccessHandler(function(r){
     if($('recordar').checked)ls('cred_eventos',JSON.stringify({u:u,c:c}));else ls('cred_eventos',null);
-    try{if(window.IntegraAuth)IntegraAuth.vincular(u,c)}catch(e){}
     arrancar(r);
   }).withFailureHandler(function(e){$('loginMsg').textContent=e.message}).login(u,c);
 }
@@ -2226,14 +2225,6 @@ function pintarPanel(){
   $('tbVenc').innerHTML=venc.length?venc.map(function(m){return '<tr class="cl" onclick="editar(\''+m['ID caso']+'\')"><td>'+esc(m['ID caso'])+'</td><td>'+esc(m['Medida'])+'</td><td>'+esc(m['Responsable'])+'</td><td style="color:var(--ro);font-weight:bold">'+esc(m['Plazo'])+'</td><td>'+esc(m['Sucursal'])+'</td></tr>'}).join('')
     :'<tr><td colspan="5" style="color:var(--ve)">✔ Sin medidas vencidas</td></tr>';
 }
-</script>
-<script src="integra-auth.js?v=2"></script>
-<script>
-(function(){
-  IntegraAuth.init({sistema:'reporte-eventos-prosip',grupo:'reporte-prosip',empresa:'Prosip',microsoft:false,
-    alIngresar:function(u,c){$('usuario').value=u;$('clave').value=c;entrar();return true;}});
-  var l=document.getElementById('login');if(l)IntegraAuth.montar(l.querySelector('.in'));
-})();
 </script>
 </body>
 </html>

@@ -296,7 +296,7 @@ $$('#tabs button').forEach(function(b){b.onclick=function(){ver(b.dataset.v);win
 
 /* ---------- ingreso ---------- */
 $('#entrar').onclick=function(){var u=$('#usr').value.trim(),c=$('#cla').value.trim();$('#lmsg').textContent='';if(!u||!c){$('#lmsg').textContent='Escriba su usuario y su clave.';return}
-  cargando(true);api('login',[u,c]).then(function(r){S.tk=r.token;ls('obs_tk',r.token);ls('obs_u',u);ls('obs_c',c);try{if(window.IntegraAuth)IntegraAuth.vincular(u,c)}catch(e){}iniciar()}).catch(function(e){$('#lmsg').textContent=e.message}).finally(function(){cargando(false)})};
+  cargando(true);api('login',[u,c]).then(function(r){S.tk=r.token;ls('obs_tk',r.token);ls('obs_u',u);ls('obs_c',c);iniciar()}).catch(function(e){$('#lmsg').textContent=e.message}).finally(function(){cargando(false)})};
 function iniciar(){cargando(true);apiS('obsInicio').then(function(r){S.ini=r;$('#tabs').classList.remove('hide');
   var ops=r.sucursales.map(function(s){return '<option>'+esc(s)+'</option>'}).join('');$('#suc').innerHTML=ops;$('#pSuc').innerHTML='<option value="">Todas las sucursales</option>'+ops;$('#mSuc').innerHTML=$('#pSuc').innerHTML;$('#cSuc').innerHTML=$('#pSuc').innerHTML;
   if(ls('obs_suc'))$('#suc').value=ls('obs_suc');if(r.matriz)$('#mLink').href=r.matriz;else $('#mLink').classList.add('hide');ver('nueva');accionCorreo();traerLista().catch(function(){})})
@@ -750,14 +750,6 @@ function vistaJefatura(tk){ver('jef');var v=$('#v-jef');v.innerHTML='<div class=
     var r=m.getBoundingClientRect(),w=300,x=r.right+10,y=Math.max(8,Math.min(r.top-20,innerHeight-w-8));if(x+w>innerWidth-8)x=Math.max(8,r.left-w-10);
     z.style.backgroundImage=m.style.backgroundImage;z.style.left=x+'px';z.style.top=y+'px';z.style.display='block'});
   window.addEventListener('scroll',function(){z.style.display='none'},true)})();
-</script>
-<script src="integra-auth.js?v=2"></script>
-<script>
-(function(){
-  IntegraAuth.init({sistema:'observar-prosip',grupo:'reporte-prosip',empresa:'Prosip',microsoft:false,
-    alIngresar:function(u,c){$('#usr').value=u;$('#cla').value=c;$('#entrar').onclick();return true;}});
-  var c=document.querySelector('#v-login .card');if(c)IntegraAuth.montar(c);
-})();
 </script>
 </body>
 </html>
