@@ -609,9 +609,30 @@ function textoGuia(){var p=PASOS[ACT];if(!p)return '';
   if((R._alt||{})[ACT])return 'Marcaste <b>'+R._alt[ACT]+'</b>. Toca <b>Siguiente</b> 👉';
   if(p.ok&&valido(true)&&p.nav!==0)return p.sig?'Listo, toca <b>'+esc(p.sig.replace(/[✔▶]/g,'').trim())+'</b>':'¡Bien! Ahora toca <b>Siguiente</b>';
   return p.guia||(p.ok?'Responde y toca <b>Siguiente</b>':'Si quieres, completa esto y toca <b>Siguiente</b>');}
+/* Saludo inteligente: "Nombre Apellido" venga el nombre como venga en la nómina */
+var NOMBRES_COMUNES=' JUAN JOSE LUIS CARLOS JORGE PEDRO MANUEL FRANCISCO MIGUEL ANGEL ANDRES FELIPE CRISTIAN CRISTOBAL CLAUDIO CLAUDIA DANIEL DAVID DIEGO EDUARDO ENRIQUE ERNESTO FABIAN FERNANDO FRANCO GABRIEL GONZALO GUILLERMO GUSTAVO HECTOR HUGO IGNACIO IVAN JAIME JAVIER JESUS JOAQUIN JONATHAN JOHAN JULIO LEONARDO MARCELO MARCO MARCOS MARIO MARTIN MATIAS MAURICIO MAXIMILIANO NELSON NICOLAS OSCAR PABLO PATRICIO RAFAEL RAMON RAUL RENE RICARDO RICHARD ROBERTO RODRIGO RUBEN SANTIAGO SEBASTIAN SERGIO VICENTE VICTOR WILLIAM YERKO ALEX ALEJANDRO ALFREDO ALVARO ARIEL ARTURO BASTIAN BENJAMIN BRAYAN BRIAN CAMILO CESAR DAMIAN DARIO DENIS DENNIS EDGARDO ELIAS EMILIO ERICK ESTEBAN EXEQUIEL FABIO FLAVIO GASTON GERARDO GERMAN GIOVANNI HERNAN HUMBERTO ISAAC ISAIAS JEREMY JHON JONAS KEVIN LEONEL LORENZO LUCAS MARIANO MATEO MAXIMO MOISES NAHUEL NESTOR OMAR ORLANDO OSVALDO PAULO RENATO ROLANDO ROMAN SAMUEL SAUL SIMON TOMAS VALENTIN WALTER YONATHAN MARIA ANA CAROLINA CATALINA CAMILA CONSTANZA DANIELA DANIELLA FERNANDA FRANCISCA JAVIERA KAREN LORENA MARCELA MARISOL PAOLA PATRICIA PAULA PAULINA ROSA SANDRA SILVIA SOFIA SUSANA VALENTINA VALERIA VERONICA VIVIANA YESENIA ALEJANDRA ALICIA ANDREA ANGELA ANGELICA BARBARA BEATRIZ BLANCA CARMEN CECILIA CLAUDIA CRISTINA DENISSE DOMINIQUE ELENA ELISA ESTER EVELYN FABIOLA FLORENCIA GABRIELA GLADYS GLORIA GRACIELA INES ISABEL JACQUELINE JESSICA JOSEFA JOSEFINA JUANA JULIA KARLA LAURA LETICIA LILIANA LUCIA LUISA LUZ MACARENA MAGDALENA MARGARITA MARIANA MARTA MARTINA MAYRA MELISSA MIRIAM MONICA NATALIA NATALY NICOLE NORMA OLGA PAMELA PILAR RAQUEL REBECA ROCIO SABRINA SARA SOLEDAD TAMARA TERESA ULISES VANESSA VICTORIA XIMENA YOLANDA ALAN ALBERTO ALEXIS AMADO ANTONIO ARMANDO AUGUSTO BERNARDO BRUNO CLEMENTE CRISTOFER DOMINGO EFRAIN EMANUEL EMMANUEL FELIX FIDEL FREDDY GILBERTO HAROLD HERIBERTO IVO JAVIER JEAN JEFFERSON JOEL JULIAN LEANDRO LIONEL MANUELA MARCIAL MAURO MIGUELANGEL NOLBERTO PATRICK PEDRO RAMIRO REINALDO ROBINSON RODOLFO ROLAND SALVADOR SANTOS SEGUNDO TEODORO TITO VIRGILIO WILSON YAEL YANARA ABRAHAM ADRIAN AGUSTIN ALAN ALDO ALEXANDER ALEXANDRA AMANDA AMBAR ANAIS ANTONELLA AYLEEN BELEN BRENDA CARLA CARO CINTHIA CLARA DAYANA DEBORA DIANA EMILY ESTEFANIA FRANCESCA GENESIS IRENE ITALO IVETTE JANETH JOHANNA JUDITH KATHERINE KATIA LISSETTE LORETO MARILYN MARJORIE MICHELLE MILENA NANCY NOEMI NURY PALOMA PRISCILA SCARLETT SHIRLEY SILVANA SONIA STEFANY TATIANA YASNA YANET ';
+function saludoDe(n){
+  var P={DE:1,DEL:1,LA:1,LAS:1,LOS:1,SAN:1,Y:1};
+  var raw=String(n||'').trim().split(/\s+/).filter(Boolean);
+  var cap=function(s){return s?s.charAt(0).toUpperCase()+s.slice(1).toLowerCase():''};
+  if(raw.length<2)return cap(raw[0]||'');
+  var nm=function(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase()};
+  var t=raw.map(nm),es=function(x){return NOMBRES_COMUNES.indexOf(' '+x+' ')>-1},m=t.length;
+  var i=-1;for(var j=0;j<m;j++)if(es(t[j])){i=j;break}
+  var nombre,ap;
+  var finalOK=i>0;if(finalOK)for(var q=i;q<m;q++)if(!es(t[q])){finalOK=false;break}
+  if(finalOK){ // "Apellido Apellido Nombre Nombre"
+    nombre=raw[i];var z=0,a=[];while(P[t[z]]&&z<i-1){a.push(raw[z]);z++}a.push(raw[z]);ap=a.join(' ');
+  }else{ // "Nombre Nombre Apellido Apellido"
+    nombre=raw[0];var k=1;while(k<m-1&&es(t[k]))k++;
+    var a2=[];while(k<m-1&&P[t[k]]){a2.push(raw[k]);k++}a2.push(raw[k]);ap=a2.join(' ');
+  }
+  return nombre.split(' ').map(cap).join(' ')+' '+ap.split(' ').map(function(w){return P[nm(w)]?w.toLowerCase():cap(w)}).join(' ');
+}
+function calzarG(){var c=$('guia');if(!c||c.classList.contains('hide')||!c.classList.contains('movida'))return;var r=c.getBoundingClientRect(),w=c.offsetWidth,h=c.offsetHeight;if(!w||!h)return;var x=Math.max(4,Math.min(window.innerWidth-w-4,r.left)),y=Math.max(4,Math.min(window.innerHeight-h-4,r.top));c.style.left=x+'px';c.style.top=y+'px';c.style.right='auto';c.style.bottom='auto'}
 function guia(){var g=$('guia');if(!g)return;var p=PASOS[ACT],nav=p.nav!==0;
   if(ACT==='fin'&&!VOZ){g.classList.add('hide');return}
-  g.classList.remove('hide');g.classList.toggle('sinnav',!nav);$('mano').textContent=nav?'👇':'👆';$('guiaTx').innerHTML=textoGuia();
+  g.classList.remove('hide');g.classList.toggle('sinnav',!nav);$('mano').textContent=nav?'👇':'👆';$('guiaTx').innerHTML=textoGuia();calzarG();setTimeout(calzarG,60);
   $('bVoz').textContent=VOZ?'🔇 Silenciar':'🔊 Escúchame';$('bVoz').classList.toggle('on',VOZ);}
 function plano(h){var d=document.createElement('div');d.innerHTML=h;return (d.textContent||'').replace(/\s+/g,' ').trim()}
 var VOCES=[];
@@ -663,7 +684,7 @@ function buscar(){
     R._cand=r.candidatos;ir('confirma');
   }).withFailureHandler(function(e){ENVIANDO=false;R._err=esc(e.message);pintar()}).identificar(R.q);
 }
-function soyYo(i){YO=R._cand[i];R.k=YO.k;$('hSub').textContent=YO.nombre+' · '+YO.sucursal+(SES?' · por '+SESNOM:'');
+function soyYo(i){YO=R._cand[i];YO.saludo=saludoDe(YO.nombre);R.k=YO.k;$('hSub').textContent=YO.nombre+' · '+YO.sucursal+(SES?' · por '+SESNOM:'');
   if(SES){PILA=[];precarga();ir('tipo',true)}else ir('clave')}
 function precarga(){google.script.run.withSuccessHandler(function(p){aplicaPre(p)}).withFailureHandler(function(){}).datosTrabajador(R.k,SES)}
 function aplicaPre(p){for(var k in (p||{}))if(p[k]&&!R[k])R[k]=p[k]}
@@ -779,7 +800,7 @@ TK=(location.search.match(/[?&]i=([^&]+)/)||[])[1]||'';
 if(TK){
   google.script.run.withSuccessHandler(function(r){
     if(!r||r.usada){$('hSub').textContent='';$('m').innerHTML='<div class="grande">✅</div>'+titulo('Este enlace ya fue usado','Tu respuesta ya quedó registrada, o el enlace fue anulado. Si necesitas agregar algo, avisa a prevención.');return}
-    INFO=r.info;INV=r.inv;CASO=r.caso;MODO=INV.tipo==='trabajador'?'trab':'aporte';
+    INFO=r.info;INV=r.inv;INV.saludo=saludoDe(INV.nombre);CASO=r.caso;MODO=INV.tipo==='trabajador'?'trab':'aporte';
     YO={nombre:INV.nombre,saludo:INV.saludo,sucursal:CASO.sucursal,empresa:CASO.empresa};
     $('hTit').textContent=(MODO==='trab'?'Tu declaración — ':'Aporte a la investigación — ')+INFO.cliente;$('hSub').textContent=INV.nombre+' · Caso '+CASO.id;
     if(MODO==='trab'){R.tipos=CASO.tipos.slice();R.tipo=R.tipos[0];R.extras=R.tipos.slice(1);aplicaPre(r.pre);
@@ -797,7 +818,7 @@ if(TK){
 google.script.run.withSuccessHandler(function(i){
   INFO=i;$('hTit').textContent='Reportar un evento — '+i.cliente;$('hSub').textContent='Accidentes, incidentes, daños, molestias y Ley Karin';pintar();
 }).withFailureHandler(function(e){$('m').innerHTML=caja('ro','No se pudo cargar: '+esc(e.message))}).infoPublica();
-arrastrable($('guia'),'gR');
+arrastrable($('guia'),'gR');window.addEventListener('load',function(){setTimeout(calzarG,200)});
 window.addEventListener('beforeunload',function(e){if(YO&&ACT!=='fin'&&ACT!=='inicio'){e.preventDefault();e.returnValue=''}});
 </script>
 </body>
